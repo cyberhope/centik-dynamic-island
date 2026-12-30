@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çentik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;1,500&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <div id="notchShell" class="notch-shell compact size-medium">
+
+      <!-- COMPACT DYNAMIC ISLAND VIEW -->
+      <div id="compactView" class="compact-view">
+        <div class="compact-left">
+          <div id="compactArtWrap" class="compact-art-wrap hidden">
+            <img id="compactArt" src="" alt="" />
+          </div>
+          <div id="compactIdleDot" class="compact-dot"></div>
+          <span id="compactPrimaryText" class="compact-primary">--</span>
+          <span id="compactWeatherBadge" class="compact-weather hidden" title="Anlık Hava Durumu">
+            <span id="compactWeatherIco" class="cw-ico"></span>
+            <span id="compactWeatherTemp" class="cw-temp">--°</span>
+          </span>
+        </div>
+
+        <!-- Inline Volume HUD when scrolling wheel -->
+        <div id="compactHud" class="compact-hud hidden">
+          <span id="compactHudIcon" class="svg-ico"></span>
+          <div class="hud-mini-bar"><div id="compactHudFill" class="hud-mini-fill"></div></div>
+          <span id="compactHudVal">50%</span>
+        </div>
+
+        <div class="compact-right">
+          <span id="compactRecBadge" class="compact-rec-badge hidden">● 00:00</span>
+          <span id="compactLiveClock" class="compact-clock">
+            <span id="compactClockHM">--:--</span><span id="compactClockSec" class="compact-sec">:--</span>
+          </span>
+          <span id="compactTimerBadge" class="compact-timer-badge hidden">25:00</span>
+          <span id="compactCaffeineDot" class="compact-caffeine hidden" title="Uyanık Tut Aktif">
+            <svg class="v-ico" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+          </span>
+          <span id="compactStatText" class="compact-stat hidden">CPU 0%</span>
+          <div id="compactEq" class="eq-bars hidden">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Live Dynamic Island Event Capsule Pop-up (Auto-dismisses after 2.3s) -->
+        <div id="compactAlertBanner" class="compact-alert-banner hidden">
+          <span id="compactAlertIco" class="ca-ico"></span>
+          <span id="compactAlertTitle" class="ca-title">Bildirim</span>
+          <span id="compactAlertSub" class="ca-sub">Sistem</span>
+        </div>
+      </div>
+
+      <!-- EXPANDED DYNAMIC ISLAND VIEW -->
+      <div id="expandedView" class="expanded-view">
+        <!-- Top Navigation Header -->
+        <header class="notch-header">
+          <nav class="nav-pills" id="navPills">
+            <button class="nav-pill active" data-tab="overview" title="Genel Bakış ve Medya">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+              <span>Genel</span>
+            </button>
+            <button class="nav-pill" data-tab="apps" title="Hızlı Program Başlatıcı">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+              <span>Uygulama</span>
+            </button>
+            <button class="nav-pill" data-tab="search" title="Hızlı Windows Arama (Alt + Space)">
+              <svg class="v-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span>Arama</span>
+            </button>
+            <button class="nav-pill gemini-pill" data-tab="gemini" title="Gemini Yapay Zeka Sohbeti (Alt + G)">
+              <svg class="v-ico fill-ico" viewBox="0 0 24 24"><path d="M12 2C12.7 7.3 16.7 11.3 22 12C16.7 12.7 12.7 16.7 12 22C11.3 16.7 7.3 12.7 2 12C7.3 11.3 11.3 7.3 12 2Z"/></svg>
+              <span>Gemini</span>
+            </button>
+            <button class="nav-pill" data-tab="calendar" title="Takvim, Günlük Notlar ve Tarihli Alarmlar">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Takvim</span>
+            </button>
+            <button class="nav-pill" data-tab="shelf" title="Dosya Rafı ve Pano Geçmişi">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+              <span>Raf</span>
+            </button>
+            <button class="nav-pill" data-tab="tools" title="Pomodoro, Notlar, Renk Seçici, Ayna">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              <span>Araçlar</span>
+            </button>
+          </nav>
+
+          <div class="header-actions">
+            <button id="btnNotifCenter" class="icon-btn notif-bell-btn" title="Çentik Bildirim Merkezi (Yakalanan Windows Bildirimleri)">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="notifUnreadDot" class="notif-unread-dot hidden"></span>
+            </button>
+            <button id="btnMoveHoriz" class="icon-btn" title="Sola/Sağa Taşımak İçin Sürükle (Çift Tık = Ortala)" style="cursor:ew-resize">
+              <svg class="v-ico" viewBox="0 0 24 24"><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+            </button>
+            <button id="btnCaffeineTop" class="icon-btn" title="Uyanık Tut (Ekran Kapanmasını Önle)">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+            </button>
+            <button id="btnOpenSettingsWin" class="icon-btn" title="Çentik Ayarları Penceresini Aç">
+              <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button id="btnPin" class="icon-btn" title="Çentiği Açık Sabitle">
+              <svg class="v-ico" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+            </button>
+            <button id="btnCollapse" class="icon-btn" title="Küçült">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- TAB 1: OVERVIEW (MEDIA + SLIDERS + SYSTEM + WEATHER) -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="media-card" id="mediaCard">
+            <div class="media-bg-blur" id="mediaBgBlur"></div>
+            <canvas id="mediaBgSpectrum" class="media-bg-spectrum" width="720" height="108"></canvas>
+            <div class="media-main">
+              <div class="album-box" id="albumBox">
+                <img id="mediaArt" src="" alt="" class="hidden" />
+                <div id="albumPlaceholder" class="album-placeholder">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </div>
+              </div>
+
+              <div class="media-info">
+                <div class="media-meta-top">
+                  <span id="mediaSourceBadge" class="source-badge">Medya Bekleniyor</span>
+                  <div id="expandedEq" class="eq-bars small hidden">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <button id="btnToggleLyricsSheet" class="lyric-pill-btn hidden" title="Tüm Şarkı Sözlerini Gör">♪ Sözler</button>
+                </div>
+                <div id="mediaTitle" class="media-title">Şu anda medya çalmıyor</div>
+                <div id="mediaArtist" class="media-artist">Spotify, YouTube veya tarayıcıdan bir içerik açın</div>
+                <div id="liveLyricLine" class="live-lyric-line hidden"></div>
+
+                <div class="timeline-row">
+                  <span id="timeCurrent" class="time-lbl">00:00</span>
+                  <div id="progressTrack" class="progress-track" title="İleri/Geri sarmak için tıklayın">
+                    <div id="progressFill" class="progress-fill"></div>
+                  </div>
+                  <span id="timeTotal" class="time-lbl">00:00</span>
+                </div>
+              </div>
+
+              <div class="media-controls">
+                <button id="btnPrev" class="ctrl-btn" title="Önceki">
+                  <svg class="v-ico fill-ico" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                </button>
+                <button id="btnPlayPause" class="ctrl-btn play-main" title="Çal / Duraklat">
+                  <svg id="iconPlay" class="fill-ico" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+                  <svg id="iconPause" class="fill-ico hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                </button>
+                <button id="btnNext" class="ctrl-btn" title="Sonraki">
+                  <svg class="v-ico fill-ico" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Volume & Brightness Sliders -->
+          <div class="sliders-row">
+            <div id="volSliderCard" class="slider-card">
+              <button id="btnMute" class="slider-icon-btn" title="Sesi Kapat / Aç"></button>
+              <input id="volSlider" type="range" min="0" max="100" value="50" />
+              <span id="volLabel" class="slider-val">50%</span>
+              <button id="btnToggleMixer" class="mixer-trig-btn" title="Uygulama Bazlı Ses Mikseri">
+                <svg class="v-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              </button>
+              <button id="btnToggleBtHub" class="mixer-trig-btn" title="Bluetooth Cihaz & Kulaklık Merkezi">
+                <svg class="v-ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+              </button>
+            </div>
+            <div class="slider-card">
+              <span class="slider-icon-static" title="Ekran Parlaklığı">
+                <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </span>
+              <input id="brightSlider" type="range" min="10" max="100" value="100" />
+              <span id="brightLabel" class="slider-val">100%</span>
+            </div>
+          </div>
+
+          <!-- Floating Per-App Volume Mixer Popover (Only visible when mixer button clicked) -->
+          <div id="appMixerPopover" class="mixer-popover hidden">
+            <div class="mixer-head">
+              <span>Uygulama Ses Mikseri</span>
+              <div class="btn-group">
+                <button id="btnSoundOutputs" class="tiny-btn" title="Windows Ses Çıkış Cihazları">Çıkış Cihazı ↗</button>
+                <button id="btnCloseMixer" class="tiny-btn ico-only">✕</button>
+              </div>
+            </div>
+            <div id="appMixerList" class="mixer-list"></div>
+          </div>
+
+          <!-- Floating Synced Karaoke Lyrics Sheet -->
+          <div id="lyricsSheetPopover" class="mixer-popover hidden">
+            <div class="mixer-head">
+              <span id="lyricsSheetTitle">Canlı Şarkı Sözleri</span>
+              <button id="btnCloseLyricsSheet" class="tiny-btn ico-only">✕</button>
+            </div>
+            <div id="lyricsFullList" class="lyrics-full-list"></div>
+          </div>
+
+          <!-- Floating Process Hunter Popover (Top Heavy CPU/RAM Apps) -->
+          <div id="processHunterPopover" class="mixer-popover hidden">
+            <div class="mixer-head">
+              <span>Sistemi Yoran Programlar (Görev Avcısı)</span>
+              <div class="btn-group">
+                <button id="btnRefreshHeavy" class="tiny-btn">Yenile</button>
+                <button id="btnCloseHeavy" class="tiny-btn ico-only">✕</button>
+              </div>
+            </div>
+            <div id="heavyProcessList" class="mixer-list"></div>
+          </div>
+
+          <!-- Floating Bluetooth Device & Headphone Hub Popover -->
+          <div id="btHubPopover" class="mixer-popover hidden">
+            <div class="mixer-head">
+              <span>Bluetooth Cihaz &amp; Kulaklık Merkezi</span>
+              <div class="btn-group">
+                <button id="btnTestBtCapsule" class="tiny-btn accent" title="AirPods tarzı üst bağlantı kapsülünü önizle">Test Kapsül</button>
+                <button id="btnToggleBtRadio" class="tiny-btn">Bluetooth: Açık</button>
+                <button id="btnOpenWinBt" class="tiny-btn">Ayarlar ↗</button>
+                <button id="btnCloseBtHub" class="tiny-btn ico-only">✕</button>
+              </div>
+            </div>
+            <div id="btDevicesList" class="mixer-list"></div>
+          </div>
+
+          <!-- System Monitor & Weather/Date Bento -->
+          <div class="bento-row">
+            <div class="sys-card">
+              <!-- CPU Tile -->
+              <div id="tileCpuHunter" class="metric-tile clickable-tile" title="Tıkla: Sistemi yoran programları gör ve kapat">
+                <div class="metric-top">
+                  <span class="m-label">
+                    <svg class="v-ico m-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+                    CPU
+                  </span>
+                  <strong id="statCpu">0%</strong>
+                </div>
+                <div class="mini-bar"><div id="barCpu" class="mini-fill"></div></div>
+                <div id="statCpuSub" class="metric-sub">-- çekirdek • açık --</div>
+              </div>
+
+              <!-- RAM Tile -->
+              <div id="tileRamOptimize" class="metric-tile clickable-tile" title="Tıkla: Arka plan RAM belleğini rahatlat">
+                <div class="metric-top">
+                  <span class="m-label">
+                    <svg class="v-ico m-ico" viewBox="0 0 24 24"><path d="M6 19v-3M10 19v-3M14 19v-3M18 19v-3M8 11V9M16 11V9M12 11V9M2 15h20M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
+                    RAM
+                  </span>
+                  <strong id="statRam">0%</strong>
+                </div>
+                <div class="mini-bar"><div id="barRam" class="mini-fill"></div></div>
+                <div id="statRamSub" class="metric-sub">0.0 / 0.0 GB</div>
+              </div>
+
+              <!-- DISK Tile -->
+              <div class="metric-tile">
+                <div class="metric-top">
+                  <span class="m-label">
+                    <svg class="v-ico m-ico" viewBox="0 0 24 24"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>
+                    DİSK
+                  </span>
+                  <strong id="statDisk">0%</strong>
+                </div>
+                <div class="mini-bar"><div id="barDisk" class="mini-fill"></div></div>
+                <div id="statDiskSub" class="metric-sub">-- GB boş</div>
+              </div>
+
+              <!-- NETWORK Live Sparkline Tile -->
+              <div id="tileNetPing" class="metric-tile net-tile clickable-tile" title="Tıkla: Anlık Ping (ms) ve Yerel IP ölç">
+                <div class="metric-top">
+                  <span class="m-label">
+                    <svg id="netTypeIcon" class="v-ico m-ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                    <span id="netOrBatTitle">AĞ</span>
+                  </span>
+                  <span id="netLiveDot" class="net-live-pill">Wi-Fi</span>
+                </div>
+
+                <!-- Real-time Dual Network Traffic Sparkline -->
+                <div class="net-spark-wrap">
+                  <svg class="net-spark-svg" viewBox="0 0 120 22" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="netGradDown" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.48" />
+                        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <path id="netSparkArea" class="spark-area" d="M0,22 L120,22 Z" />
+                    <path id="netSparkUpLine" class="spark-line-up" d="M0,21 L120,21" />
+                    <path id="netSparkDownLine" class="spark-line-down" d="M0,21 L120,21" />
+                  </svg>
+                </div>
+
+                <div class="net-rates-row">
+                  <span class="net-rate down" title="İndirme Hızı">
+                    <i class="arr">↓</i><b id="statNetDown">0 KB/s</b>
+                  </span>
+                  <span class="net-rate up" title="Yükleme Hızı">
+                    <i class="arr">↑</i><b id="statNetUp">0 KB/s</b>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div id="overviewWeatherCard" class="weather-card clickable-tile" title="Takvimi, günlük notları ve alarmları açmak için tıklayın">
+              <div class="wc-top-row">
+                <div id="dateDayText" class="date-day">--</div>
+                <span id="todayCalBadge" class="today-cal-badge hidden"></span>
+              </div>
+
+              <div class="wc-mid-row">
+                <div id="clockBigText" class="clock-big">--:--</div>
+                <div class="wc-temp-cluster">
+                  <div id="weatherIcon" class="weather-svg-wrap"></div>
+                  <div id="weatherTemp" class="weather-temp">--°</div>
+                </div>
+              </div>
+
+              <div class="wc-bot-row">
+                <div id="weatherDesc" class="weather-desc">Hava durumu yükleniyor...</div>
+                <div id="weatherCityLbl" class="weather-city">İstanbul</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: INTERACTIVE CALENDAR, DAY NOTES & ALARMS -->
+        <section id="tab-calendar" class="tab-panel">
+          <div class="cal-split">
+            <!-- Monthly Calendar Grid -->
+            <div class="cal-left-card">
+              <div class="cal-nav-head">
+                <button id="btnCalPrev" class="tiny-btn ico-only" title="Önceki Ay">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <div id="calMonthTitle" class="cal-month-title">Aralık 2026</div>
+                <div class="btn-group">
+                  <button id="btnCalToday" class="tiny-btn">Bugün</button>
+                  <button id="btnCalNext" class="tiny-btn ico-only" title="Sonraki Ay">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="cal-weekdays">
+                <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+              </div>
+
+              <div id="calDaysGrid" class="cal-days-grid"></div>
+            </div>
+
+            <!-- Selected Day Note & Alarm Composer + Day Agenda -->
+            <div class="cal-right-col">
+              <div class="cal-day-head">
+                <div>
+                  <div id="calSelectedTitle" class="cal-sel-title">30 Aralık 2026</div>
+                  <div id="calSelectedSub" class="cal-sel-sub">Çarşamba • Bugün</div>
+                </div>
+                <span id="calDayCountBadge" class="index-badge">0 kayıt</span>
+              </div>
+
+              <div class="cal-form-card">
+                <input id="calTitleInput" type="text" placeholder="Bu güne not veya etkinlik başlığı ekle..." autocomplete="off" />
+                <textarea id="calNoteInput" rows="2" placeholder="Detay / açıklama (isteğe bağlı)..."></textarea>
+                <div class="cal-form-foot">
+                  <label class="cal-alarm-toggle" title="Gün ve saati geldiğinde çentikte sesli/görsel alarm çalsın">
+                    <input id="calAlarmCheck" type="checkbox" checked />
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span>Alarm</span>
+                  </label>
+                  <input id="calTimeInput" type="time" class="dark-time-inp" value="09:00" />
+                  <button id="btnPreviewCalAlarm" class="tiny-btn" title="Alarm animasyonunu şimdi test et">Önizle</button>
+                  <button id="btnSaveCalEvent" class="pill-action-btn" style="margin-left:auto">+ Kaydet</button>
+                </div>
+              </div>
+
+              <div id="calEventsList" class="cal-events-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: APPS DOCK & SYSTEM SHORTCUTS -->
+        <section id="tab-apps" class="tab-panel">
+          <!-- One-Click Workspace & Gaming Mode Profiles -->
+          <div id="profilesStripWrap" class="profiles-strip">
+            <span class="prof-lbl">MODLAR:</span>
+            <button class="prof-chip" data-profile="game" title="RAM temizler, Uyanık Tut açar, bildirimleri sessize alır">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+              <span>Oyun Modu</span>
+            </button>
+            <button class="prof-chip" data-profile="work" title="25 dk Odak Sayacı başlatır, bildirim balonlarını susturur">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+              <span>İş / Odak</span>
+            </button>
+            <button class="prof-chip" data-profile="cinema" title="Ekran kapanmasını önler, tam ekran otomatik gizlenmeyi açar">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              <span>Sinema</span>
+            </button>
+            <button class="prof-chip" data-profile="normal" title="Varsayılan masaüstü durumuna döner">
+              <span>Normal</span>
+            </button>
+          </div>
+
+          <div class="section-head">
+            <span>Uygulamalar &amp; Kısayollar <small>(Program veya kısayolu buraya sürükle-bırak)</small></span>
+            <button id="btnAddApp" class="pill-action-btn">+ Uygulama / Kısayol Seç</button>
+          </div>
+
+          <div id="dockGrid" class="dock-grid"></div>
+
+          <div class="section-head mt-8">
+            <span>Hızlı Sistem Eylemleri</span>
+          </div>
+          <div class="quick-actions-row">
+            <button class="qa-chip" data-qa="snip">
+              <svg class="v-ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              <span>Ekran Alıntısı</span>
+            </button>
+            <button id="btnQaOcr" class="qa-chip" title="Ekrandan Yazı Kopyala (Ctrl + Alt + O)">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M4 17v3h3M17 20h3v-3"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+              <span>OCR Yazı Al</span>
+            </button>
+            <button id="btnQaScreenRec" class="qa-chip" title="Ekran veya Pencere Videosu Kaydet (.webm)">
+              <svg class="v-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <span>Video Kayıt</span>
+            </button>
+            <button id="btnQaTopmost" class="qa-chip" title="Son Aktif Pencereyi Her Zaman Üstte Tut (Ctrl + Alt + T)">
+              <svg class="v-ico" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+              <span>Üstte Tut</span>
+            </button>
+            <button class="qa-chip" data-qa="caffeine" id="qaCaffeineChip">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+              <span>Uyanık Tut</span>
+            </button>
+            <button class="qa-chip" data-qa="downloads">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>İndirilenler</span>
+            </button>
+            <button class="qa-chip" data-qa="taskmgr">
+              <svg class="v-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Görev Yön.</span>
+            </button>
+            <button class="qa-chip" data-qa="settings">
+              <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Ayarlar</span>
+            </button>
+            <button class="qa-chip" data-qa="emptyTrash">
+              <svg class="v-ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Çöpü Boşalt</span>
+            </button>
+            <button class="qa-chip danger" data-qa="lock">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Kilitle</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 3: INSTANT WINDOWS SEARCH & CALCULATOR -->
+        <section id="tab-search" class="tab-panel">
+          <div class="search-box-wrap">
+            <svg class="v-ico search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" type="text" placeholder="Uygulama, dosya, klasör ara veya matematik işlemi yaz (Alt + Space)..." autocomplete="off" />
+            <span id="indexBadge" class="index-badge">0 öğe</span>
+          </div>
+
+          <div id="calcResultCard" class="calc-card hidden">
+            <div>
+              <div class="calc-lbl">Anlık Hesaplama Sonucu (Kopyalamak için tıkla)</div>
+              <div id="calcValue" class="calc-val">= 0</div>
+            </div>
+            <span class="calc-copy-tag">Kopyala</span>
+          </div>
+
+          <div id="searchResultsList" class="search-results"></div>
+
+          <div id="webSearchRow" class="web-search-row hidden">
+            <button id="btnSearchGoogle" class="web-btn">
+              <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span>Google'da Ara</span>
+            </button>
+            <button id="btnSearchYoutube" class="web-btn">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg>
+              <span>YouTube'da Ara</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB: GEMINI AI (DUAL MODE: GOOGLE ACCOUNT WEB DEFAULT + API ASSISTANT) -->
+        <section id="tab-gemini" class="tab-panel">
+          <div class="gemini-toolbar">
+            <div class="gemini-mode-switch">
+              <button id="btnGemModeWeb" class="gmode-btn active" data-gmode="web" title="Google Hesabınızla Resmi Gemini (Varsayılan)">
+                <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>Google Hesap</span>
+              </button>
+              <button id="btnGemModeApi" class="gmode-btn" data-gmode="api" title="Özel API Anahtarlı Hızlı Çentik Asistanı">
+                <svg class="v-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>API Asistan</span>
+              </button>
+            </div>
+
+            <!-- Controls for Google Account Web Mode -->
+            <div id="gemWebControls" class="gem-ctrl-group">
+              <button class="tiny-btn ico-only" data-gw="back" title="Geri">
+                <svg class="v-ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button class="tiny-btn ico-only" data-gw="home" title="Gemini Ana Sayfa">
+                <svg class="v-ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </button>
+              <button class="tiny-btn ico-only" data-gw="reload" title="Yenile">
+                <svg class="v-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              </button>
+              <button class="tiny-btn ico-only" data-gw="zoomOut" title="Yazıyı Küçült">
+                <svg class="v-ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button class="tiny-btn ico-only" data-gw="zoomIn" title="Yazıyı Büyüt">
+                <svg class="v-ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button id="btnGemPresetHeightWeb" class="tiny-btn accent with-ico" title="Pencere Yüksekliğini Değiştir (Orta / Uzun / Tam Boy)">
+                <svg class="v-ico" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+                <span>Boyut</span>
+              </button>
+              <button class="tiny-btn ico-only" data-gw="openExternal" title="Tarayıcıda Aç">
+                <svg class="v-ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </button>
+            </div>
+
+            <!-- Controls for Custom API Mode -->
+            <div id="gemApiControls" class="gem-ctrl-group hidden">
+              <select id="gemModelSelect" class="dark-select compact-sel" title="Gemini Modeli">
+                <option value="gemini-2.5-flash">2.5 Flash</option>
+                <option value="gemini-2.5-pro">2.5 Pro</option>
+                <option value="gemini-2.0-flash">2.0 Flash</option>
+              </select>
+              <button id="btnGemPresetHeightApi" class="tiny-btn with-ico" title="Pencere Yüksekliğini Değiştir">
+                <svg class="v-ico" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+                <span>Boyut</span>
+              </button>
+              <button id="btnToggleGemKey" class="tiny-btn accent with-ico" title="API Anahtarı Ayarla">
+                <svg class="v-ico" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                <span>API Key</span>
+              </button>
+              <button id="btnClearGemChat" class="tiny-btn ico-only" title="Sohbeti Temizle">
+                <svg class="v-ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE 1 (DEFAULT ACTIVE): Official Google Account Gemini Web Host Slot -->
+          <div id="geminiWebPane" class="gemini-pane active">
+            <div id="geminiWebSlot" class="gemini-web-slot">
+              <div class="gemini-slot-loading">Google Gemini hazırlanıyor...</div>
+            </div>
+          </div>
+
+          <!-- MODE 2: Custom Notch API Assistant (with Screenshot & Clipboard Vision) -->
+          <div id="geminiApiPane" class="gemini-pane">
+            <div id="geminiKeyDrawer" class="gem-key-drawer hidden">
+              <input id="gemApiKeyInput" type="password" placeholder="Google AI Studio Gemini API Key (AIza...)" />
+              <button id="btnSaveGemKey" class="tiny-btn accent">Kaydet</button>
+              <button id="btnGetGemKey" class="tiny-btn" title="Google AI Studio üzerinden ücretsiz anahtar al">Ücretsiz Al ↗</button>
+            </div>
+
+            <div id="geminiChatList" class="gem-chat-list">
+              <div class="gem-welcome">
+                <div class="gem-welcome-ico">
+                  <svg class="v-ico fill-ico" style="width:28px;height:28px;color:var(--accent)" viewBox="0 0 24 24"><path d="M12 2C12.7 7.3 16.7 11.3 22 12C16.7 12.7 12.7 16.7 12 22C11.3 16.7 7.3 12.7 2 12C7.3 11.3 11.3 7.3 12 2Z"/></svg>
+                </div>
+                <div class="gem-welcome-title">Çentik Gemini API Asistanı</div>
+                <div class="gem-welcome-sub">Soru sorabilir, <b>Ekran</b> ile ekran görüntünü analiz ettirebilir veya <b>Pano</b> ile kopyaladığın metni özetletebilirsin.</div>
+              </div>
+            </div>
+
+            <div id="geminiAttachBar" class="gem-attach-bar hidden">
+              <img id="gemScreenThumb" src="" alt="" />
+              <span>Ekran görüntüsü soruya eklendi</span>
+              <button id="btnRemoveGemAttach" class="tiny-btn">✕</button>
+            </div>
+
+            <div class="gem-input-row">
+              <button id="btnGemCapture" class="tiny-btn with-ico" title="Ekran Görüntüsü Al ve Gemini'ye Gönder">
+                <svg class="v-ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Ekran</span>
+              </button>
+              <button id="btnGemClip" class="tiny-btn with-ico" title="Panodaki Metni Ekle">
+                <svg class="v-ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span>Pano</span>
+              </button>
+              <input id="gemPromptInput" type="text" placeholder="Gemini'ye bir şey sor... (Enter = Gönder)" autocomplete="off" />
+              <button id="btnGemSend" class="pill-action-btn">Gönder</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: FILE SHELF & CLIPBOARD MANAGER -->
+        <section id="tab-shelf" class="tab-panel">
+          <div class="split-two">
+            <!-- File Shelf -->
+            <div class="split-col">
+              <div class="section-head">
+                <span class="head-with-ico">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  Dosya Rafı
+                </span>
+                <div class="btn-group">
+                  <button id="btnPasteShelf" class="tiny-btn" title="Panodaki kopyalanmış dosyaları rafa ekle">Yapıştır</button>
+                  <button id="btnPickShelf" class="tiny-btn accent">+ Ekle</button>
+                  <button id="btnClearShelf" class="tiny-btn">Temizle</button>
+                </div>
+              </div>
+              <div id="shelfDropZone" class="shelf-list"></div>
+            </div>
+
+            <!-- Clipboard History -->
+            <div class="split-col">
+              <div class="section-head">
+                <span class="head-with-ico">
+                  <svg class="v-ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                  Pano Geçmişi
+                </span>
+                <button id="btnClearClips" class="tiny-btn">Temizle</button>
+              </div>
+              <div id="clipboardList" class="clip-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: TOOLS (POMODORO, NOTES/ALARM, COLOR/OCR, QR/VOICE, FINANCE/MAINT, CAMERA MIRROR) -->
+        <section id="tab-tools" class="tab-panel">
+          <div class="subtool-bar">
+            <button class="subtool-btn active" data-tool="pomodoro">
+              <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/></svg>
+              <span>Sayaç</span>
+            </button>
+            <button class="subtool-btn" data-tool="notes">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Not &amp; Alarm</span>
+            </button>
+            <button class="subtool-btn" data-tool="color">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M4 17v3h3M17 20h3v-3"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Renk &amp; OCR</span>
+            </button>
+            <button class="subtool-btn" data-tool="qrvoice">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              <span>QR &amp; Ses</span>
+            </button>
+            <button class="subtool-btn" data-tool="finance">
+              <svg class="v-ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <span>Döviz &amp; Ağ</span>
+            </button>
+            <button id="subtoolBtnConverter" class="subtool-btn" data-tool="converter">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Görsel Çevir</span>
+            </button>
+            <button id="subtoolBtnAmbient" class="subtool-btn" data-tool="ambient">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>Ambiyans</span>
+            </button>
+            <button id="subtoolBtnVault" class="subtool-btn" data-tool="vault">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Kasa &amp; Şablon</span>
+            </button>
+            <button id="subtoolBtnScreentime" class="subtool-btn" data-tool="screentime">
+              <svg class="v-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Süre &amp; Oto</span>
+            </button>
+            <button class="subtool-btn" data-tool="mirror">
+              <svg class="v-ico" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>Kamera Ayna</span>
+            </button>
+          </div>
+
+          <!-- Subtool 1: Pomodoro -->
+          <div id="tool-pomodoro" class="subtool-pane active">
+            <div class="pomo-layout">
+              <div class="pomo-ring-box">
+                <svg class="pomo-svg" viewBox="0 0 110 110">
+                  <circle class="pomo-bg" cx="55" cy="55" r="48" />
+                  <circle id="pomoProgressCircle" class="pomo-fg" cx="55" cy="55" r="48" />
+                </svg>
+                <div class="pomo-center">
+                  <div id="pomoTimeText" class="pomo-time">25:00</div>
+                  <div id="pomoModeLbl" class="pomo-mode">Odaklanma</div>
+                </div>
+              </div>
+              <div class="pomo-controls-col">
+                <div class="pomo-presets">
+                  <button class="tiny-btn active" data-pomo="25" data-label="Odaklanma">25 dk Odak</button>
+                  <button class="tiny-btn" data-pomo="5" data-label="Kısa Mola">5 dk Mola</button>
+                  <button class="tiny-btn" data-pomo="15" data-label="Uzun Mola">15 dk Mola</button>
+                  <button class="tiny-btn" data-pomo="50" data-label="Derin Odak">50 dk Derin</button>
+                </div>
+                <div class="pomo-adjust-row">
+                  <button id="btnPomoMinus" class="tiny-btn">-1 dk</button>
+                  <button id="btnPomoStart" class="pill-action-btn">Başlat</button>
+                  <button id="btnPomoReset" class="tiny-btn">Sıfırla</button>
+                  <button id="btnPomoPlus" class="tiny-btn">+1 dk</button>
+                </div>
+                <p class="tool-hint">Sayaç çalışırken çentik kapalı olsa bile üstte canlı geri sayım görünür.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool 2: Quick Notes, Todos & Scheduled Alarms -->
+          <div id="tool-notes" class="subtool-pane">
+            <div class="split-two">
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Hızlı Notlar</span>
+                  <div class="btn-group" id="pipNoteActionsWrap">
+                    <button id="btnCloseAllPips" class="tiny-btn" title="Masaüstündeki tüm yüzen kartları kapat">Kartları Kapat</button>
+                    <button id="btnFloatQuickNote" class="tiny-btn accent" title="Bu notu masaüstünde her şeyin üstünde duran yarı saydam yüzen kart olarak sabitle">📌 Ekrana Bırak</button>
+                  </div>
+                </div>
+                <textarea id="quickNotesArea" class="notes-area" placeholder="Hızlı notlarını buraya yaz (otomatik kaydedilir)..."></textarea>
+              </div>
+              <div class="split-col">
+                <div class="todo-input-row">
+                  <input id="remTimeInput" type="time" class="dark-time-inp" value="18:00" title="Alarm Saati" />
+                  <input id="todoInput" type="text" placeholder="Görev veya saatli alarm..." />
+                  <button id="btnAddReminder" class="tiny-btn" title="Saatli Hatırlatıcı Kur">⏰</button>
+                  <button id="btnAddTodo" class="tiny-btn accent">+Görev</button>
+                </div>
+                <div id="todoList" class="todo-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool 3: Screen Color Picker + Screen OCR Text Extractor -->
+          <div id="tool-color" class="subtool-pane">
+            <div class="split-two">
+              <div class="split-col">
+                <div class="color-hero compact-hero">
+                  <div id="lastColorSwatch" class="big-swatch" style="background:#8b5cf6"></div>
+                  <div>
+                    <div id="lastColorHex" class="color-hex">#8B5CF6</div>
+                    <div id="lastColorRgb" class="color-rgb">rgb(139, 92, 246)</div>
+                  </div>
+                  <button id="btnPickColor" class="pill-action-btn">Renk Seç</button>
+                </div>
+                <div id="colorPaletteGrid" class="palette-row"></div>
+              </div>
+
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Ekrandan Yazı Al (OCR)</span>
+                  <div class="btn-group">
+                    <button id="btnCopyOcr" class="tiny-btn">Kopyala</button>
+                    <button id="btnStartOcr" class="tiny-btn accent">Alan Seç (Ctrl+Alt+O)</button>
+                  </div>
+                </div>
+                <textarea id="ocrResultArea" class="notes-area" placeholder="Resim, video veya PDF üzerinden seçtiğiniz alandaki yazılar burada metne dönüşür ve otomatik panoya kopyalanır..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool 4: Wi-Fi Phone File Drop / QR + Speech-to-Text Voice Recorder & Screen Video -->
+          <div id="tool-qrvoice" class="subtool-pane">
+            <div class="split-two">
+              <!-- QR Code & Bidirectional Wi-Fi File Share -->
+              <div class="split-col">
+                <div class="section-head">
+                  <div class="btn-group">
+                    <button id="btnQrModeText" class="tiny-btn active" title="Metin veya Link QR">Metin QR</button>
+                    <button id="btnQrModeWifi" class="tiny-btn" title="Wi-Fi üzerinden telefona dosya gönder veya telefondan dosya al">📲 Wi-Fi Dosya</button>
+                  </div>
+                  <button id="btnQrFromClip" class="tiny-btn accent">Panodan</button>
+                </div>
+                <div class="qr-box-row">
+                  <div class="qr-img-frame">
+                    <img id="qrCodeImg" src="" alt="QR" class="hidden" />
+                    <span id="qrPlaceholder" class="qr-ph">QR</span>
+                  </div>
+                  <div id="qrTextCol" class="qr-input-col">
+                    <textarea id="qrTextInput" class="notes-area" placeholder="Link, şifre veya metin yazın; telefon kamerasıyla anında okutun..."></textarea>
+                  </div>
+                  <div id="qrWifiCol" class="qr-wifi-col hidden">
+                    <div id="wifiShareStatusText" class="wifi-status-box">Aynı Wi-Fi ağındaki telefonla çift yönlü kablosuz dosya aktarımı.</div>
+                    <div class="btn-group" style="flex-wrap:wrap">
+                      <button id="btnWifiPickFile" class="tiny-btn accent">📤 Dosya Seç</button>
+                      <button id="btnWifiOpenReceive" class="tiny-btn">📥 Telefondan Al</button>
+                      <button id="btnWifiFolder" class="tiny-btn">Klasör</button>
+                      <button id="btnWifiStop" class="tiny-btn hidden">Durdur</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Speech-to-Text + .WAV Voice Recorder & Screen Recorder -->
+              <div class="split-col">
+                <div class="section-head">
+                  <span id="micStatusBadge" class="mic-status-pill">🎙️ Mikrofon Kontrol...</span>
+                  <div class="btn-group">
+                    <button id="btnScreenVideoRec" class="tiny-btn" title="Ekran Videosu Kaydet (.webm)">🎥 Ekran</button>
+                    <button id="btnVoiceFolder" class="tiny-btn" title="Sesli Notlar Klasörünü Aç">Klasör</button>
+                    <button id="btnVoiceRec" class="tiny-btn accent">● Ses + Yazı</button>
+                  </div>
+                </div>
+
+                <div class="voice-dictate-box">
+                  <textarea id="voiceTranscriptArea" class="voice-transcript-inp" placeholder="Kayıt sırasında konuşmanız Türkçe yazıya çevrilir (veya Win+H Dikte ile yazdırılır) ve .wav sesiyle birlikte kaydedilir..."></textarea>
+                  <div class="voice-dictate-bar">
+                    <span id="voiceSttHint" class="metric-sub">Ses (.wav) + Metin (.txt)</span>
+                    <div class="btn-group">
+                      <button id="btnWinHDictate" class="tiny-btn" title="Windows 11 Yerleşik Türkçe Sesle Yazmayı Başlat (Win+H)">🎙️ Win+H Dikte</button>
+                      <button id="btnCopyVoiceText" class="tiny-btn">Kopyala</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="voiceNotesList" class="shelf-list compact-voice-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool 5: Live Currency / Gold / Crypto & System Maintenance -->
+          <div id="tool-finance" class="subtool-pane">
+            <div class="split-two">
+              <!-- Live Finance Rates + Converter -->
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Canlı Piyasa &amp; Çevirici</span>
+                  <button id="btnRefreshRates" class="tiny-btn">Yenile</button>
+                </div>
+                <div class="rates-grid">
+                  <div class="rate-chip"><span>USD / TL</span><strong id="rateUsd">--</strong></div>
+                  <div class="rate-chip"><span>EUR / TL</span><strong id="rateEur">--</strong></div>
+                  <div class="rate-chip gold"><span>GRAM ALTIN</span><strong id="rateGold">--</strong></div>
+                  <div class="rate-chip"><span>BTC / USD</span><strong id="rateBtc">--</strong></div>
+                </div>
+                <div class="conv-row">
+                  <input id="convAmount" type="number" value="100" min="0" step="any" />
+                  <select id="convUnit" class="dark-select compact-sel">
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GOLD">Gr. Altın</option>
+                  </select>
+                  <span id="convResult" class="conv-res">= -- TL</span>
+                </div>
+              </div>
+
+              <!-- Network Ping & RAM Maintenance -->
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Ağ &amp; Sistem Bakımı</span>
+                  <button id="btnRunNetDiag" class="tiny-btn accent">Ping Testi</button>
+                </div>
+                <div class="diag-stats">
+                  <div class="rate-chip"><span>PING (1.1.1.1)</span><strong id="diagPing">-- ms</strong></div>
+                  <div class="rate-chip" id="chipCopyIp" style="cursor:pointer" title="Kopyalamak için tıkla"><span>YEREL IP</span><strong id="diagIp">--</strong></div>
+                </div>
+                <div class="maint-btns">
+                  <button id="btnOptimizeRam" class="pill-action-btn" style="flex:1">RAM Belleği Rahatlat</button>
+                  <button id="btnFlushDns" class="tiny-btn">DNS Sıfırla</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool: Fast Image Format Converter & Compressor (WEBP / PNG / JPG) -->
+          <div id="tool-converter" class="subtool-pane">
+            <div class="split-two">
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Hızlı Görsel Dönüştürücü</span>
+                  <button id="btnPickConvImg" class="tiny-btn accent">Görsel Seç</button>
+                </div>
+                <div id="convDropBox" class="conv-preview-box">
+                  <img id="convPreviewImg" src="" alt="" class="hidden" />
+                  <div id="convPlaceholder" class="empty-hint">WEBP, PNG, JPG veya BMP seçin<br/>(veya Dosya Rafından "Çevir"e tıklayın)</div>
+                </div>
+              </div>
+
+              <div class="split-col">
+                <div class="section-head">
+                  <span id="convFileNameLbl">Çıktı Ayarları</span>
+                </div>
+                <div class="setting-row">
+                  <span>Hedef Format</span>
+                  <select id="convTargetFmt" class="dark-select compact-sel">
+                    <option value="png">PNG (Kayıpsız)</option>
+                    <option value="jpg">JPG (Küçük Boyut)</option>
+                    <option value="webp">WEBP (Modern Web)</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <span>Boyut Ölçeği</span>
+                  <select id="convScaleSel" class="dark-select compact-sel">
+                    <option value="1">100% (Orijinal)</option>
+                    <option value="0.75">75% (Küçült)</option>
+                    <option value="0.5">50% (Yarı Boyut)</option>
+                  </select>
+                </div>
+                <div class="maint-btns">
+                  <button id="btnRunConvert" class="pill-action-btn" style="flex:1">Dönüştür &amp; Kaydet</button>
+                  <button id="btnRevealConverted" class="tiny-btn hidden">Klasörde Gör</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool: Built-in Procedural Ambient Focus Sound Studio -->
+          <div id="tool-ambient" class="subtool-pane">
+            <div class="section-head">
+              <span>Odak &amp; Doğa Ambiyans Ses Stüdyosu <small>(Çevrimdışı Canlı Sentez)</small></span>
+              <button id="btnStopAllAmbient" class="tiny-btn">Tümünü Sustur</button>
+            </div>
+            <div class="ambient-grid">
+              <div class="ambient-card">
+                <div class="amb-top"><span>🌧️ Yağmur</span><strong id="ambVal_rain">0%</strong></div>
+                <input type="range" min="0" max="100" value="0" data-amb="rain" />
+              </div>
+              <div class="ambient-card">
+                <div class="amb-top"><span>🔥 Şömine Ateşi</span><strong id="ambVal_fire">0%</strong></div>
+                <input type="range" min="0" max="100" value="0" data-amb="fire" />
+              </div>
+              <div class="ambient-card">
+                <div class="amb-top"><span>🌬️ Gece Rüzgarı</span><strong id="ambVal_wind">0%</strong></div>
+                <input type="range" min="0" max="100" value="0" data-amb="wind" />
+              </div>
+              <div class="ambient-card">
+                <div class="amb-top"><span>⛈️ Uzak Gök Gürültüsü</span><strong id="ambVal_thunder">0%</strong></div>
+                <input type="range" min="0" max="100" value="0" data-amb="thunder" />
+              </div>
+              <div class="ambient-card wide">
+                <div class="amb-top"><span>🧠 Derin Odak (Kahverengi Gürültü &amp; Alfa Dalga)</span><strong id="ambVal_focus">0%</strong></div>
+                <input type="range" min="0" max="100" value="0" data-amb="focus" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool: Quick Copy Snippets & PIN-Encrypted Secret Vault -->
+          <div id="tool-vault" class="subtool-pane">
+            <div class="split-two">
+              <!-- Quick Copy Snippets -->
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Hazır Şablonlar (IBAN / Adres / Mail)</span>
+                </div>
+                <div class="todo-input-row">
+                  <input id="snipLabelInp" type="text" placeholder="Başlık (IBAN)" style="max-width:98px" />
+                  <input id="snipValInp" type="text" placeholder="Kopyalanacak metin..." />
+                  <button id="btnAddSnippet" class="tiny-btn accent">+Ekle</button>
+                </div>
+                <div id="snippetsList" class="shelf-list"></div>
+              </div>
+
+              <!-- PIN-Protected AES-256 + DPAPI Vault -->
+              <div class="split-col">
+                <div class="section-head">
+                  <span>🔒 Şifreli Gizli Kasa (AES-256)</span>
+                  <button id="btnVaultLock" class="tiny-btn hidden">Kilitle</button>
+                </div>
+                <div id="vaultLockBox" class="vault-lock-box">
+                  <div id="vaultLockHint" class="metric-sub" style="text-align:center">Özel şifre ve notlarınızı korumak için en az 4 haneli bir PIN belirleyin.</div>
+                  <div class="todo-input-row" style="max-width:240px;width:100%">
+                    <input id="vaultPinInput" type="password" placeholder="PIN Kodu..." maxlength="16" style="text-align:center" />
+                    <button id="btnVaultUnlock" class="pill-action-btn">Aç</button>
+                  </div>
+                </div>
+                <div id="vaultOpenBox" class="vault-open-box hidden">
+                  <textarea id="vaultSecretArea" class="notes-area" placeholder="Gizli şifrelerinizi, kurtarma kodlarınızı veya özel notlarınızı buraya yazın..."></textarea>
+                  <button id="btnVaultSave" class="pill-action-btn" style="align-self:flex-end">Şifrele &amp; Kaydet</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool: Daily PC Screen Time & Smart Automations -->
+          <div id="tool-screentime" class="subtool-pane">
+            <div class="split-two">
+              <!-- Screen Time Bar Chart -->
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Bugünkü Ekran Süresi</span>
+                  <div class="btn-group">
+                    <span id="stTotalBadge" class="index-badge">0 dk</span>
+                    <button id="btnRefreshScreenTime" class="tiny-btn">Yenile</button>
+                  </div>
+                </div>
+                <div id="screenTimeList" class="shelf-list"></div>
+              </div>
+
+              <!-- Smart Time & Idle Automations -->
+              <div class="split-col">
+                <div class="section-head">
+                  <span>Akıllı Otomasyon Kuralları</span>
+                </div>
+                <div class="setting-row">
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                    <input type="checkbox" id="chkAutoNightDim" />
+                    <span>Gece Otomatik Parlaklık</span>
+                  </label>
+                  <div class="btn-group">
+                    <input id="inpAutoNightTime" type="time" class="dark-time-inp" value="23:00" />
+                    <select id="selAutoNightBright" class="dark-select compact-sel">
+                      <option value="35">%35</option>
+                      <option value="55" selected>%55</option>
+                      <option value="70">%70</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <span>Boşta Kalınca Bilgisayarı Kilitle</span>
+                  <select id="selAutoLockIdle" class="dark-select compact-sel">
+                    <option value="0">Kapalı</option>
+                    <option value="5">5 dk sonra</option>
+                    <option value="15">15 dk sonra</option>
+                    <option value="30">30 dk sonra</option>
+                    <option value="60">60 dk sonra</option>
+                  </select>
+                </div>
+                <div class="tool-hint" style="margin-top:auto">Ekran süresi yalnızca aktif kullandığınız ön plan uygulamalarını sayar; bilgisayar boşta kaldığında sayaç duraklar.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subtool 6: Quick Camera Mirror -->
+          <div id="tool-mirror" class="subtool-pane">
+            <div class="mirror-layout">
+              <div class="mirror-video-box">
+                <video id="mirrorVideo" autoplay playsinline muted class="hidden"></video>
+                <div id="mirrorPlaceholder" class="mirror-placeholder">
+                  Toplantı öncesi hızlı kontrol için kamerayı başlatın
+                </div>
+              </div>
+              <button id="btnToggleMirror" class="pill-action-btn">Aynayı Aç</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Drag-Over Visual Overlay -->
+      <div id="dragOverlay" class="drag-overlay hidden">
+        <div id="dragSplitWrap" class="drag-split">
+          <div id="dragZoneApps" class="drag-zone active">
+            <div class="dz-ico">
+              <svg class="v-ico" style="width:32px;height:32px" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+            </div>
+            <div class="dz-title">Uygulamalara Ekle</div>
+            <div class="dz-sub">Program (.exe) veya Kısayol (.lnk / .url)</div>
+          </div>
+          <div id="dragZoneShelf" class="drag-zone">
+            <div class="dz-ico">
+              <svg class="v-ico" style="width:32px;height:32px" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="dz-title">Dosya Rafına Bırak</div>
+            <div class="dz-sub">Geçici dosya çekmecesinde tut</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Interactive Resize Handle (Active on Gemini Tab) -->
+      <div id="notchResizeBar" class="notch-resize-bar hidden" title="Yüksekliği değiştirmek için aşağı / yukarı sürükleyin">
+        <div class="resize-grip-pill"></div>
+        <span id="resizeSizeHint" class="resize-size-hint"></span>
+        <div id="notchCornerGrip" class="notch-corner-grip" title="Genişlik ve yüksekliği birlikte boyutlandır">◢</div>
+      </div>
+
+      <!-- Sculpted Dynamic Island Signature Alarm Capsule -->
+      <div id="calendarAlarmModal" class="cal-alarm-modal hidden">
+        <div class="alarm-rim-light"></div>
+        <div class="alarm-ambient-wash"></div>
+
+        <div class="alarm-island-body">
+          <!-- Left: Animated Sonar Ripples + Swinging Bell -->
+          <div class="alarm-orb-stage">
+            <span class="alarm-ripple r1"></span>
+            <span class="alarm-ripple r2"></span>
+            <span class="alarm-ripple r3"></span>
+            <div class="alarm-bell-core">
+              <svg class="v-ico bell-svg" viewBox="0 0 24 24">
+                <path class="bell-arc-l" d="M4 4.5C2.5 6.3 1.8 8.5 1.8 11"/>
+                <path class="bell-arc-r" d="M20 4.5C21.5 6.3 22.2 8.5 22.2 11"/>
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right: Content & Controls -->
+          <div class="alarm-content-col">
+            <div class="alarm-top-row">
+              <span class="alarm-live-tag"><i class="alarm-live-dot"></i>TAKVİM UYARISI</span>
+              <span class="alarm-meta-pill" id="alarmModalDateTime">30 ARALIK 2026 • 09:00</span>
+              <div class="alarm-wave-bars">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="alarm-modal-title" id="alarmModalTitle">Takvim Hatırlatıcısı</div>
+            <div class="alarm-modal-note" id="alarmModalNote"></div>
+
+            <div class="alarm-modal-actions">
+              <button id="btnSnooze5CalAlarm" class="alarm-btn ghost" title="5 Dakika Ertele">+5 dk</button>
+              <button id="btnSnoozeCalAlarm" class="alarm-btn ghost with-ico" title="10 Dakika Ertele">
+                <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/></svg>
+                <span>10 dk Ertele</span>
+              </button>
+              <button id="btnOpenAlarmInCal" class="alarm-btn ghost" title="Takvim Sekmesinde Göster">Takvim</button>
+              <button id="btnDismissCalAlarm" class="alarm-btn primary">
+                <svg class="v-ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Tamam</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Windows Notification Center Popover (Inside Expanded Notch) -->
+      <div id="notifCenterPopover" class="notif-center-popover hidden">
+        <div class="mixer-head">
+          <span>Çentik Bildirim Merkezi</span>
+          <div class="btn-group">
+            <button id="btnTestWinNotif" class="tiny-btn accent">Test Bildirimi</button>
+            <button id="btnWinDndSettings" class="tiny-btn" title="Windows Bildirim & Rahatsız Etmeyin Ayarları">Windows Ayarı ↗</button>
+            <button id="btnClearWinNotifs" class="tiny-btn">Temizle</button>
+            <button id="btnCloseNotifCenter" class="tiny-btn ico-only">✕</button>
+          </div>
+        </div>
+        <div id="winNotifHistoryList" class="mixer-list"></div>
+      </div>
+
+      <!-- Dynamic Island Live Incoming Windows Notification Drop-Down Card (When Notch is Closed) -->
+      <div id="winNotifIslandCard" class="win-notif-island hidden">
+        <div class="wn-logo-box" id="wnIslandLogo"></div>
+        <div class="wn-text-col">
+          <div class="wn-top-line">
+            <span id="wnIslandApp" class="wn-app">UYGULAMA</span>
+            <span id="wnIslandTime" class="wn-time">--:--</span>
+          </div>
+          <div id="wnIslandTitle" class="wn-title">Bildirim Başlığı</div>
+          <div id="wnIslandBody" class="wn-body"></div>
+        </div>
+        <button id="btnDismissWnIsland" class="tiny-btn ico-only">✕</button>
+      </div>
+
+      <!-- Dynamic Island Top Drop-Down "New Song Playing" Card (When Track Changes While Closed) -->
+      <div id="songChangeIslandCard" class="song-change-island hidden">
+        <canvas id="songPopupBgSpectrum" class="media-bg-spectrum" width="450" height="88"></canvas>
+        <div class="song-island-art-box" id="songIslandArtBox"></div>
+        <div class="wn-text-col">
+          <div class="wn-top-line">
+            <span id="songIslandSource" class="song-island-tag">♪ YENİ ŞARKI</span>
+            <div id="songIslandEq" class="eq-bars small">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div id="songIslandTitle" class="wn-title">Şarkı Adı</div>
+          <div id="songIslandArtist" class="wn-body">Sanatçı</div>
+        </div>
+        <div class="btn-group">
+          <button id="btnSongIslandNext" class="tiny-btn ico-only" title="Sonraki Şarkı">⏭</button>
+          <button id="btnDismissSongIsland" class="tiny-btn ico-only" title="Kapat">✕</button>
+        </div>
+      </div>
+
+      <!-- AirPods-Style Animated Bluetooth Device Connect / Disconnect Drop-Down Capsule -->
+      <div id="btIslandCard" class="bt-island-card hidden">
+        <div class="bt-orb-wrap">
+          <span class="bt-pulse-ring"></span>
+          <div id="btIslandOrb" class="bt-orb-core"></div>
+        </div>
+        <div class="wn-text-col">
+          <div class="wn-top-line">
+            <span id="btIslandTag" class="bt-island-tag">BLUETOOTH • BAĞLANDI</span>
+            <span id="btIslandBattery" class="bt-bat-pill hidden">🔋 %100</span>
+          </div>
+          <div id="btIslandName" class="wn-title">Kablosuz Kulaklık</div>
+          <div id="btIslandSub" class="wn-body">Ses ve bağlantı hazır</div>
+        </div>
+        <button id="btnDismissBtIsland" class="tiny-btn ico-only" title="Kapat">✕</button>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toastChip" class="toast-chip hidden">Kopyalandı</div>
+    </div>
+  </div>
+
+  <canvas id="colorSampler" width="24" height="24" class="hidden"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<Window x:Class="Centik.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Çentik"
+        Width="860"
+        Height="600"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        AllowDrop="True"
+        WindowStartupLocation="Manual">
+    <Grid Background="Transparent" AllowDrop="True">
+        <Border x:Name="HitBacking"
+                Background="#01000000"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Width="366"
+                Height="40"
+                CornerRadius="0,0,22,22"
+                AllowDrop="True" />
+        <wv2:WebView2CompositionControl x:Name="WebView"
+                                        AllowExternalDrop="False"
+                                        DefaultBackgroundColor="Transparent"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch" />
+    </Grid>
+</Window>

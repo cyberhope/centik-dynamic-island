@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çentik Ayarları</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #8b5cf6;
+      --accent-rgb: 139, 92, 246;
+      --bg-base: #0b0c13;
+      --bg-sidebar: #0e1019;
+      --bg-card: rgba(255, 255, 255, 0.045);
+      --bg-card-hover: rgba(255, 255, 255, 0.075);
+      --border: rgba(255, 255, 255, 0.085);
+      --text-main: #f4f6fc;
+      --text-muted: #949db8;
+      --font-display: "Space Grotesk", "Outfit", sans-serif;
+      --font-body: "Outfit", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow: hidden;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 235px 1fr;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .brand-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-orb span {
+      width: 16px;
+      height: 7px;
+      border-radius: 99px;
+      background: #fff;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .side-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 13.2px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .side-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .side-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #fff;
+    }
+
+    .side-btn.active {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.1));
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.15);
+    }
+
+    .sidebar-foot {
+      margin-top: auto;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 11.3px;
+      color: #a7f3d0;
+      line-height: 1.4;
+    }
+
+    /* Main Content */
+    .main-area {
+      height: 100%;
+      overflow-y: auto;
+      padding: 24px 28px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sec-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: paneIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sec-pane.active {
+      display: flex;
+    }
+
+    @keyframes paneIn {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-head > div:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .page-head .btn-group {
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .page-head h1 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-head p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 180px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 13.8px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .card-sub {
+      font-size: 11.8px;
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 12.2px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .btn.active, .btn.primary {
+      background: rgba(var(--accent-rgb), 0.34);
+      border-color: rgba(var(--accent-rgb), 0.75);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(var(--accent-rgb), 0.22);
+    }
+
+    /* Accent Dots */
+    .accent-choices {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .acc-dot {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: var(--c, #8b5cf6);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .acc-dot.auto {
+      width: auto;
+      padding: 0 11px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899, #f59e0b);
+    }
+
+    .acc-dot.active {
+      border-color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+    }
+
+    .custom-color-inp {
+      width: 30px;
+      height: 28px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* Inputs & Sliders */
+    .dark-select, .dark-input {
+      background: rgba(15, 16, 26, 0.95);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      outline: none;
+      user-select: text;
+    }
+
+    .dark-input:focus, .dark-select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 190px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .mono-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 66px;
+      text-align: right;
+      color: #dce3f5;
+    }
+
+    /* Modern Toggle Switch Grid */
+    .group-label {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      filter: brightness(1.25);
+      margin-top: 6px;
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toggle-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .tc-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tc-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f4f6fc;
+    }
+
+    .tc-desc {
+      font-size: 11.2px;
+      color: var(--text-muted);
+    }
+
+    /* Pill Switch */
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      transition: 0.2s ease;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.45);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Hotkeys Grid */
+    .hk-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hk-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hk-keycap {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .hk-keycap:hover {
+      background: rgba(var(--accent-rgb), 0.26);
+      border-color: rgba(var(--accent-rgb), 0.65);
+    }
+
+    .hk-keycap.recording {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #fbbf24;
+      color: #fef08a;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      background: rgba(18, 19, 30, 0.96);
+      border: 1px solid rgba(var(--accent-rgb), 0.65);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-orb"><span></span></div>
+        <div>
+          <div class="brand-title">Çentik Ayarları</div>
+          <div class="brand-sub">Kontrol &amp; Özelleştirme</div>
+        </div>
+      </div>
+
+      <button class="side-btn active" data-sec="appearance">
+        <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        <span>Görünüm &amp; Konum</span>
+      </button>
+
+      <button class="side-btn" data-sec="modules">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Modül &amp; Özellikler</span>
+      </button>
+
+      <button class="side-btn" data-sec="hotkeys">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+        <span>Klavye Kısayolları</span>
+      </button>
+
+      <button class="side-btn" data-sec="automation">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Otomasyon &amp; Sistem</span>
+      </button>
+
+      <div class="sidebar-foot">
+        ● <b>Canlı Senkronizasyon</b><br/>
+        Burada yaptığınız her değişiklik üstteki Çentik'e anında uygulanır.
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <main class="main-area">
+      <!-- SECTION 1: APPEARANCE & POSITION -->
+      <section id="sec-appearance" class="sec-pane active">
+        <div class="page-head">
+          <div>
+            <h1>Görünüm &amp; Konum</h1>
+            <p>Çentiğin tema kabuğunu, renklerini, yazı stilini ve ekran üzerindeki yatay konumunu özelleştirin.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Vurgu Rengi</div>
+            <div class="card-sub">OTO seçildiğinde çalan müziğin albüm kapağına göre renklenir</div>
+          </div>
+          <div id="accentChoices" class="accent-choices">
+            <button class="acc-dot auto active" data-acc="auto" title="Albüm Kapağına Göre Otomatik">OTO</button>
+            <button class="acc-dot" data-acc="#8b5cf6" style="--c:#8b5cf6"></button>
+            <button class="acc-dot" data-acc="#3b82f6" style="--c:#3b82f6"></button>
+            <button class="acc-dot" data-acc="#10b981" style="--c:#10b981"></button>
+            <button class="acc-dot" data-acc="#f59e0b" style="--c:#f59e0b"></button>
+            <button class="acc-dot" data-acc="#ec4899" style="--c:#ec4899"></button>
+            <button class="acc-dot" data-acc="#ef4444" style="--c:#ef4444"></button>
+            <input id="customColorPicker" type="color" class="custom-color-inp" value="#8b5cf6" title="Özel Renk Seç" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Çentik Görünüm Kabuğu (Skin)</div>
+            <div class="card-sub">Çentiğin gövde dokusu ve çerçeve ışıklandırması</div>
+          </div>
+          <div id="skinChoices" class="btn-group">
+            <button class="btn active" data-skin="obsidian">Obsidyen</button>
+            <button class="btn" data-skin="glass">Buzlu Cam</button>
+            <button class="btn" data-skin="rgb">RGB Oyuncu</button>
+            <button class="btn" data-skin="oled">Saf OLED</button>
+            <button class="btn" data-skin="matrix">Siber Matrix</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Yazı Stili (Tipografi)</div>
+            <div class="card-sub">Saat, başlıklar ve göstergelerin yazı karakteri</div>
+          </div>
+          <div id="fontChoices" class="btn-group">
+            <button class="btn active" data-font="neotech">Neo-Tech</button>
+            <button class="btn" data-font="cyber">Siber HUD</button>
+            <button class="btn" data-font="avantgarde">Avangart</button>
+            <button class="btn" data-font="editorial">Editoryal</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Kapalı Çentik Boyutu</div>
+            <div class="card-sub">Boşta veya müzik çalarken üstte duran kapsül genişliği</div>
+          </div>
+          <div id="sizeChoices" class="btn-group">
+            <button class="btn" data-size="small">Küçük</button>
+            <button class="btn active" data-size="medium">Orta</button>
+            <button class="btn" data-size="large">Geniş</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Yatay Konum (Sol ↔ Sağ)</div>
+            <div class="card-sub">Çentiği ekranın üst kenarında istediğiniz noktaya kaydırın</div>
+          </div>
+          <div class="btn-group">
+            <input id="horizRange" type="range" min="-100" max="100" value="0" />
+            <span id="horizValLbl" class="mono-val">Orta</span>
+            <button id="btnCenterHoriz" class="btn">Ortala</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Gövde Opaklığı (Saydamlık)</div>
+            <div class="card-sub">Çentik arka planının koyuluk/saydamlık oranı</div>
+          </div>
+          <div class="btn-group">
+            <input id="opacityRange" type="range" min="72" max="100" value="96" />
+            <span id="opacityValLbl" class="mono-val">%96</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Bulunduğu Ekran (Monitör)</div>
+            <div class="card-sub">Çoklu monitör kurulumlarında çentiğin duracağı ekran</div>
+          </div>
+          <select id="monitorSelect" class="dark-select"></select>
+        </div>
+      </section>
+
+      <!-- SECTION 2: MODULES & FEATURES -->
+      <section id="sec-modules" class="sec-pane">
+        <div class="page-head">
+          <div>
+            <h1>Modül &amp; Özellik Yönetimi</h1>
+            <p>Kullanmak istediğiniz özellikleri aktif edin, istemediklerinizi tek tıkla kapatın.</p>
+          </div>
+          <div class="btn-group">
+            <input id="moduleSearchInp" type="text" class="dark-input" placeholder="Özellik ara..." style="width:165px" />
+            <button id="btnEnableAllMods" class="btn primary">Tümünü Aç</button>
+          </div>
+        </div>
+
+        <div class="group-label">Bildirim, Ses &amp; Medya Deneyimi</div>
+        <div class="toggles-grid" id="togglesMedia"></div>
+
+        <div class="group-label">Üretkenlik Araçları &amp; Modüller</div>
+        <div class="toggles-grid" id="togglesTools"></div>
+
+        <div class="group-label">Çentik Davranışı &amp; Gösterge</div>
+        <div class="toggles-grid" id="togglesBehavior"></div>
+      </section>
+
+      <!-- SECTION 3: CUSTOM GLOBAL HOTKEYS -->
+      <section id="sec-hotkeys" class="sec-pane">
+        <div class="page-head">
+          <div>
+            <h1>Özel Klavye Kısayolları</h1>
+            <p>Değiştirmek istediğiniz kısayol kutusuna tıklayıp klavyeden yeni tuş kombinasyonuna basın (Delete = Devre Dışı, ESC = İptal).</p>
+          </div>
+          <button id="btnResetHotkeys" class="btn">Varsayılanlara Sıfırla</button>
+        </div>
+
+        <div id="hotkeysList" class="hk-list"></div>
+      </section>
+
+      <!-- SECTION 4: AUTOMATION, WEATHER & SYSTEM -->
+      <section id="sec-automation" class="sec-pane">
+        <div class="page-head">
+          <div>
+            <h1>Otomasyon, Hava Durumu &amp; Sistem</h1>
+            <p>Konum bazlı canlı hava durumu, gece parlaklık otomasyonu ve sistem başlangıç ayarları.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Hava Durumu Şehri</div>
+            <div class="card-sub">Kapalı çentikte ve Genel bakış kartında gösterilen canlı hava durumu konumu</div>
+          </div>
+          <div class="btn-group">
+            <input id="cityInput" type="text" class="dark-input" placeholder="Örn: İstanbul, Giresun, Ankara..." />
+            <button id="btnSaveCity" class="btn primary">Konumu Güncelle</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Gece Otomatik Ekran Parlaklığı (Göz Koruması)</div>
+            <div class="card-sub">Belirlediğiniz saat geldiğinde ekran parlaklığını otomatik düşürür</div>
+          </div>
+          <div class="btn-group">
+            <label class="switch">
+              <input type="checkbox" id="chkAutoNightDim" />
+              <span class="switch-slider"></span>
+            </label>
+            <input id="inpAutoNightTime" type="time" class="dark-input" value="23:00" style="color-scheme:dark" />
+            <select id="selAutoNightBright" class="dark-select">
+              <option value="35">%35 Parlaklık</option>
+              <option value="55">%55 Parlaklık</option>
+              <option value="70">%70 Parlaklık</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Boşta Kalınca Bilgisayarı Otomatik Kilitle</div>
+            <div class="card-sub">Fare ve klavye belirtilen süre boyunca kullanılmazsa Windows oturumunu kilitler</div>
+          </div>
+          <select id="selAutoLockIdle" class="dark-select">
+            <option value="0">Kapalı (Kilitleme)</option>
+            <option value="5">5 dakika boşta kalınca</option>
+            <option value="15">15 dakika boşta kalınca</option>
+            <option value="30">30 dakika boşta kalınca</option>
+            <option value="60">60 dakika boşta kalınca</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Windows Açılışında Otomatik Başlat</div>
+            <div class="card-sub">Bilgisayar açıldığında Çentik arka planda otomatik başlasın</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="chkAutoStart" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Ayarlar kaydedildi</div>
+
+  <script>
+    (() => {
+      const send = (cmd, data = {}) => {
+        if (window.chrome?.webview) {
+          window.chrome.webview.postMessage({ cmd, ...data });
+        }
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      const MODULE_DEFS = [
+        // Media & Notifications
+        { group: "togglesMedia", key: "enableWinNotifications", title: "Windows Bildirimlerini Çentik'te Göster", desc: "Gelen sistem ve uygulama bildirimlerini çentiğe yönlendirir" },
+        { group: "togglesMedia", key: "suppressWinPopups", title: "Sağ Alt Windows Balonunu Tamamen Gizle", desc: "Sağ alt köşedeki klasik Windows bildirim penceresini sıfır parlamayla kapatır" },
+        { group: "togglesMedia", key: "enableSongChangePopup", title: "Yeni Şarkı Üst Bildirim Kartı", desc: "Çentik kapalıyken şarkı değiştiğinde üstten albüm kapaklı kart açılır" },
+        { group: "togglesMedia", key: "enableBluetoothCapsule", title: "Bluetooth Cihaz & Kulaklık Kapsülü", desc: "Kulaklık veya oyun kolu bağlandığında AirPods tarzı üst kapsül çıkarır" },
+        { group: "togglesMedia", key: "enableRealSpectrum", title: "Canlı Frekans Spektrumu & Bas Işığı", desc: "Medya kartının arkasında gerçek zamanlı WASAPI FFT spektrumu çizer" },
+        { group: "togglesMedia", key: "enableLiveLyrics", title: "Canlı Senkronize Şarkı Sözleri", desc: "Çalan parçanın sözlerini saniyesiyle senkronize gösterir" },
+        { group: "togglesMedia", key: "lyricsInCompact", title: "Kapalı Çentikte Şarkı Sözü Akıt", desc: "Çentik kapalıyken şarkı adı yerine anlık şarkı sözü satırını gösterir" },
+        { group: "togglesMedia", key: "ambientGlow", title: "Albüm Kapağı Ambiyans Işığı", desc: "Çentiğin dış parlamasını albüm kapağı rengine göre aydınlatır" },
+
+        // Tools & Productivity
+        { group: "togglesTools", key: "enableFloatingPip", title: "Masaüstü Yüzen Not & Görsel (PiP)", desc: "Notları ve görselleri her şeyin üstünde duran mini kart olarak sabitler" },
+        { group: "togglesTools", key: "enableWifiDrop", title: "Wi-Fi Telefon Dosya Gönder/Al (AirDrop)", desc: "QR kod ile telefon ve bilgisayar arasında çift yönlü kablosuz dosya aktarımı" },
+        { group: "togglesTools", key: "enableAmbientMixer", title: "Odak & Doğa Ambiyans Ses Stüdyosu", desc: "Yağmur, şömine, rüzgar ve derin odak ses sentezleyici" },
+        { group: "togglesTools", key: "enableVaultSnippets", title: "Şifreli Gizli Kasa & Hazır Şablonlar", desc: "AES-256 PIN korumalı kasa ve IBAN/Adres tek tık kopyalama" },
+        { group: "togglesTools", key: "enableScreenRecorder", title: "Hızlı Ekran Video Kaydedici (.webm)", desc: "Çentik üzerinden tek tıkla ekran veya pencere videosu kaydeder" },
+        { group: "togglesTools", key: "enableImageConverter", title: "Görsel Dönüştürücü (WEBP / PNG / JPG)", desc: "Görselleri kalite ve boyut ölçeğiyle anında farklı formata çevirir" },
+        { group: "togglesTools", key: "enableScreenTime", title: "Günlük Ekran Süresi Takibi", desc: "Gün içinde en çok kullandığınız ön plan uygulamalarını analiz eder" },
+        { group: "togglesTools", key: "enableProcessHunter", title: "Görev Avcısı (Yüksek Yük Uyarıcı)", desc: "CPU ve RAM'i aşırı yoran programları tespit edip tek tıkla kapatır" },
+        { group: "togglesTools", key: "enableProfiles", title: "Oyun / İş / Sinema Hızlı Modları", desc: "Uygulama sekmesinde tek tıkla çalışma profili değiştirme şeridi" },
+
+        // Behavior
+        { group: "togglesBehavior", key: "autoHideFullscreen", title: "Tam Ekran Oyun ve Videoda Gizle", desc: "Tam ekran oyun oynarken veya film izlerken çentiği otomatik gizler" },
+        { group: "togglesBehavior", key: "capsuleNotifications", title: "Sistem Kapsül Uyarıları (Caps Lock / USB / Pil)", desc: "Caps Lock, şarj ve donanım takıp çıkarmada canlı kapsül gösterir" },
+        { group: "togglesBehavior", key: "wheelVolumeOnCompact", title: "Kapalı Çentikte Tekerlekle Ses Ayarı", desc: "Çentik kapalıyken üzerinde fare tekerleğini çevirince sesi açıp kısar" },
+        { group: "togglesBehavior", key: "showClockInCompact", title: "Kapalı Çentikte Canlı Saat Göster", desc: "Boşta dururken saniyeli canlı saati sağ tarafta gösterir" },
+        { group: "togglesBehavior", key: "showCpuInCompact", title: "Kapalı Çentikte CPU Yüzdesi Göster", desc: "Boşta dururken anlık işlemci kullanım yüzdesini gösterir" }
+      ];
+
+      let settings = {};
+      let recordingActionId = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+      }
+
+      function hexToRgbTuple(hex) {
+        const clean = (hex || "#8b5cf6").replace("#", "");
+        const num = parseInt(clean, 16);
+        if (!Number.isFinite(num)) return "139, 92, 246";
+        return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+      }
+
+      // Sidebar Navigation
+      document.querySelectorAll(".side-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".side-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".sec-pane").forEach((p) => p.classList.toggle("active", p.id === `sec-${btn.dataset.sec}`));
+        });
+      });
+
+      function formatOffset(off) {
+        const v = Math.round(Number(off) || 0);
+        if (Math.abs(v) <= 1) return "Orta";
+        return v < 0 ? `Sol %${Math.abs(v)}` : `Sağ %${v}`;
+      }
+
+      function pushSettings(toastMsg) {
+        send("updateSettings", { settings });
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      function buildModuleCards(filterText = "") {
+        const q = filterText.trim().toLowerCase();
+        ["togglesMedia", "togglesTools", "togglesBehavior"].forEach((gid) => {
+          el(gid).innerHTML = "";
+        });
+
+        MODULE_DEFS.forEach((m) => {
+          if (q && !m.title.toLowerCase().includes(q) && !m.desc.toLowerCase().includes(q)) {
+            return;
+          }
+          const card = document.createElement("label");
+          card.className = "toggle-card";
+
+          const txt = document.createElement("div");
+          txt.className = "tc-text";
+          txt.innerHTML = `<div class="tc-title">${m.title}</div><div class="tc-desc">${m.desc}</div>`;
+
+          const sw = document.createElement("div");
+          sw.className = "switch";
+          const inp = document.createElement("input");
+          inp.type = "checkbox";
+          const defaultOn = m.key !== "lyricsInCompact" && m.key !== "showCpuInCompact";
+          inp.checked = settings[m.key] === undefined ? defaultOn : !!settings[m.key];
+
+          inp.addEventListener("change", () => {
+            settings[m.key] = inp.checked;
+            pushSettings(`${m.title}: ${inp.checked ? "Açık" : "Kapalı"}`);
+          });
+
+          const sl = document.createElement("span");
+          sl.className = "switch-slider";
+          sw.append(inp, sl);
+          card.append(txt, sw);
+          el(m.group).appendChild(card);
+        });
+      }
+
+      function renderHotkeys() {
+        const box = el("hotkeysList");
+        box.innerHTML = "";
+        (settings.hotkeys || []).forEach((hk) => {
+          const card = document.createElement("div");
+          card.className = "hk-card";
+
+          const nm = document.createElement("div");
+          nm.className = "hk-name";
+          nm.textContent = hk.label || hk.actionId;
+
+          const btn = document.createElement("button");
+          const isRec = recordingActionId === hk.actionId;
+          btn.className = "hk-keycap" + (isRec ? " recording" : "");
+          btn.textContent = isRec ? "Tuşlara basın... (Sil=Kaldır)" : (hk.displayText || "Devre Dışı");
+          btn.addEventListener("click", () => {
+            recordingActionId = isRec ? null : hk.actionId;
+            renderHotkeys();
+          });
+
+          card.append(nm, btn);
+          box.appendChild(card);
+        });
+      }
+
+      function applyUiFromSettings(s) {
+        settings = { ...settings, ...s };
+
+        if (settings.accentColor && settings.accentColor !== "auto") {
+          document.documentElement.style.setProperty("--accent", settings.accentColor);
+          document.documentElement.style.setProperty("--accent-rgb", hexToRgbTuple(settings.accentColor));
+          el("customColorPicker").value = settings.accentColor;
+        } else {
+          document.documentElement.style.setProperty("--accent", "#8b5cf6");
+          document.documentElement.style.setProperty("--accent-rgb", "139, 92, 246");
+        }
+
+        document.querySelectorAll("#accentChoices .acc-dot").forEach((b) => {
+          b.classList.toggle("active", b.dataset.acc === (settings.accentColor || "auto"));
+        });
+        document.querySelectorAll("#skinChoices .btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.skin === (settings.notchSkin || "obsidian"));
+        });
+        document.querySelectorAll("#fontChoices .btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.font === (settings.fontStyle || "neotech"));
+        });
+        document.querySelectorAll("#sizeChoices .btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.size === (settings.compactSize || "medium"));
+        });
+
+        const off = Number(settings.horizontalOffset) || 0;
+        el("horizRange").value = String(off);
+        el("horizValLbl").textContent = formatOffset(off);
+
+        const opPct = Math.round((Number(settings.opacity) || 0.96) * 100);
+        el("opacityRange").value = String(opPct);
+        el("opacityValLbl").textContent = `%${opPct}`;
+
+        el("monitorSelect").value = String(settings.monitorIndex || 0);
+        el("cityInput").value = settings.weatherCity || "İstanbul";
+
+        el("chkAutoNightDim").checked = !!settings.autoNightDimEnabled;
+        el("inpAutoNightTime").value = settings.autoNightTimeHHmm || "23:00";
+        el("selAutoNightBright").value = String(settings.autoNightBrightness || 55);
+        el("selAutoLockIdle").value = String(settings.autoLockIdleMinutes || 0);
+        el("chkAutoStart").checked = !!settings.autoStart;
+
+        buildModuleCards(el("moduleSearchInp").value);
+        renderHotkeys();
+      }
+
+      // Appearance bindings
+      document.querySelectorAll("#accentChoices .acc-dot").forEach((b) => {
+        b.addEventListener("click", () => {
+          settings.accentColor = b.dataset.acc;
+          applyUiFromSettings(settings);
+          pushSettings("Vurgu rengi güncellendi");
+        });
+      });
+
+      el("customColorPicker").addEventListener("input", (e) => {
+        settings.accentColor = e.target.value;
+        applyUiFromSettings(settings);
+        pushSettings();
+      });
+
+      document.querySelectorAll("#skinChoices .btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          settings.notchSkin = b.dataset.skin;
+          applyUiFromSettings(settings);
+          pushSettings(`Görünüm kabuğu: ${b.textContent}`);
+        });
+      });
+
+      document.querySelectorAll("#fontChoices .btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          settings.fontStyle = b.dataset.font;
+          applyUiFromSettings(settings);
+          pushSettings(`Yazı stili: ${b.textContent}`);
+        });
+      });
+
+      document.querySelectorAll("#sizeChoices .btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          settings.compactSize = b.dataset.size;
+          applyUiFromSettings(settings);
+          pushSettings(`Çentik boyutu: ${b.textContent}`);
+        });
+      });
+
+      el("horizRange").addEventListener("input", (e) => {
+        const val = Number(e.target.value) || 0;
+        settings.horizontalOffset = val;
+        el("horizValLbl").textContent = formatOffset(val);
+        send("setHorizontalOffset", { offset: val, save: false });
+      });
+      el("horizRange").addEventListener("change", (e) => {
+        const val = Number(e.target.value) || 0;
+        settings.horizontalOffset = val;
+        send("setHorizontalOffset", { offset: val, save: true });
+        showToast(`Konum: ${formatOffset(val)}`);
+      });
+      el("btnCenterHoriz").addEventListener("click", () => {
+        settings.horizontalOffset = 0;
+        el("horizRange").value = "0";
+        el("horizValLbl").textContent = "Orta";
+        send("setHorizontalOffset", { offset: 0, save: true });
+        showToast("Çentik ekranın ortasına hizalandı");
+      });
+
+      el("opacityRange").addEventListener("input", (e) => {
+        const pct = Number(e.target.value) || 96;
+        el("opacityValLbl").textContent = `%${pct}`;
+        settings.opacity = Number((pct / 100).toFixed(2));
+        pushSettings();
+      });
+
+      el("monitorSelect").addEventListener("change", (e) => {
+        settings.monitorIndex = Number(e.target.value) || 0;
+        pushSettings("Ekran değiştirildi");
+      });
+
+      // Modules search & enable all
+      el("moduleSearchInp").addEventListener("input", (e) => buildModuleCards(e.target.value));
+      el("btnEnableAllMods").addEventListener("click", () => {
+        MODULE_DEFS.forEach((m) => {
+          if (m.key !== "lyricsInCompact") settings[m.key] = true;
+        });
+        buildModuleCards(el("moduleSearchInp").value);
+        pushSettings("Tüm modüller aktif edildi");
+      });
+
+      // Hotkey recording
+      function formatVkKeyName(e) {
+        const kc = e.keyCode;
+        if (kc === 32) return "Space";
+        if (kc >= 65 && kc <= 90) return String.fromCharCode(kc);
+        if (kc >= 48 && kc <= 57) return String.fromCharCode(kc);
+        if (kc >= 112 && kc <= 123) return `F${kc - 111}`;
+        const special = {
+          192: "`", 9: "Tab", 13: "Enter", 33: "PgUp", 34: "PgDn",
+          35: "End", 36: "Home", 45: "Ins", 37: "Sol", 38: "Yukarı", 39: "Sağ", 40: "Aşağı"
+        };
+        return special[kc] || (e.key && e.key.length === 1 ? e.key.toUpperCase() : "");
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (!recordingActionId) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const actId = recordingActionId;
+        if (e.key === "Escape") {
+          recordingActionId = null;
+          renderHotkeys();
+          return;
+        }
+        if (e.key === "Backspace" || e.key === "Delete") {
+          recordingActionId = null;
+          send("updateHotkey", { actionId: actId, modifiers: 0, virtualKey: 0, displayText: "Devre Dışı" });
+          return;
+        }
+        if ([16, 17, 18, 91, 92].includes(e.keyCode)) return;
+
+        const keyName = formatVkKeyName(e);
+        if (!keyName) return;
+
+        let mods = 0;
+        const parts = [];
+        if (e.ctrlKey) { mods |= 2; parts.push("Ctrl"); }
+        if (e.altKey) { mods |= 1; parts.push("Alt"); }
+        if (e.shiftKey) { mods |= 4; parts.push("Shift"); }
+
+        const isFnKey = e.keyCode >= 112 && e.keyCode <= 123;
+        if (mods === 0 && !isFnKey) {
+          showToast("Ctrl, Alt veya Shift ile birlikte bir tuşa basın");
+          return;
+        }
+
+        parts.push(keyName);
+        recordingActionId = null;
+        send("updateHotkey", {
+          actionId: actId,
+          modifiers: mods,
+          virtualKey: e.keyCode,
+          displayText: parts.join(" + ")
+        });
+      }, true);
+
+      el("btnResetHotkeys").addEventListener("click", () => send("resetHotkeys"));
+
+      // Weather & Automation
+      el("btnSaveCity").addEventListener("click", async () => {
+        const city = el("cityInput").value.trim();
+        if (!city) return;
+        try {
+          const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=tr`);
+          const data = await res.json();
+          if (data.results && data.results.length > 0) {
+            const hit = data.results[0];
+            settings.weatherCity = hit.name;
+            settings.weatherLat = hit.latitude;
+            settings.weatherLon = hit.longitude;
+            el("cityInput").value = hit.name;
+            pushSettings(`Hava durumu konumu: ${hit.name}`);
+          } else {
+            showToast("Şehir bulunamadı");
+          }
+        } catch {
+          showToast("İnternet bağlantısı kurulamadı");
+        }
+      });
+      el("cityInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") el("btnSaveCity").click();
+      });
+
+      ["chkAutoNightDim", "inpAutoNightTime", "selAutoNightBright", "selAutoLockIdle", "chkAutoStart"].forEach((id) => {
+        el(id).addEventListener("change", () => {
+          settings.autoNightDimEnabled = el("chkAutoNightDim").checked;
+          settings.autoNightTimeHHmm = el("inpAutoNightTime").value || "23:00";
+          settings.autoNightBrightness = Number(el("selAutoNightBright").value) || 55;
+          settings.autoLockIdleMinutes = Number(el("selAutoLockIdle").value) || 0;
+          settings.autoStart = el("chkAutoStart").checked;
+          pushSettings("Sistem ve otomasyon ayarları kaydedildi");
+        });
+      });
+
+      // Messages from C#
+      window.chrome?.webview?.addEventListener("message", (ev) => {
+        const msg = ev.data;
+        if (!msg || !msg.type) return;
+        const p = msg.payload;
+
+        switch (msg.type) {
+          case "initSettings": {
+            const monSel = el("monitorSelect");
+            monSel.innerHTML = "";
+            (p.monitors || []).forEach((m) => {
+              const opt = document.createElement("option");
+              opt.value = m.index;
+              opt.textContent = `${m.name} (${m.width}x${m.height})`;
+              monSel.appendChild(opt);
+            });
+            applyUiFromSettings(p.settings || {});
+            break;
+          }
+
+          case "settingsUpdated":
+            applyUiFromSettings(p || {});
+            break;
+
+          case "hotkeysUpdated":
+            if (Array.isArray(p?.hotkeys)) {
+              settings.hotkeys = p.hotkeys;
+              renderHotkeys();
+            }
+            if (p?.message) showToast(p.message);
+            break;
+        }
+      });
+
+      send("settingsWinReady");
+    })();
+  </script>
+</body>
+</html>

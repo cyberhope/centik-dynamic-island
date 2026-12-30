@@ -1,0 +1,23 @@
+## .NET / Visual Studio / Build Outputs
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+[Dd]ist/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.log
+
+## WebView2 Runtime Local Cache
+*.WebView2/
+WebView2Data/
+GeminiProfile/
+SettingsProfile/
+
+## Packaged Archives (Uploaded via GitHub Releases)
+*.zip
+*.7z

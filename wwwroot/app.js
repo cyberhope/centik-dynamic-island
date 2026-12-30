@@ -232,7 +232,7 @@
         apps: 386,
         search: 388,
         calendar: 378,
-        shelf: 308,
+        shelf: 348,
         tools: 374,
         settings: 442
       };
@@ -2381,6 +2381,12 @@
   });
 
   // --- TAB 4: FILE SHELF & CLIPBOARD ---
+  const SHELF_SVGS = {
+    pip: `<svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="10" width="7" height="6" rx="1" fill="currentColor" fill-opacity="0.28"/></svg>`,
+    convert: `<svg class="v-ico" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+    qr: `<svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3"/></svg>`
+  };
+
   function renderShelf(files) {
     state.shelfFiles = files || [];
     const box = el("shelfDropZone");
@@ -2394,24 +2400,92 @@
       const row = document.createElement("div");
       row.className = "shelf-row";
 
+      // Top line: Icon + Full Filename & Size/Time + Remove button
+      const top = document.createElement("div");
+      top.className = "shelf-top";
+
+      const icoBox = document.createElement("div");
+      icoBox.className = "shelf-ico-box";
       if (f.iconBase64) {
         const img = document.createElement("img");
-        img.className = "sr-icon";
         img.src = f.iconBase64;
-        row.appendChild(img);
+        icoBox.appendChild(img);
+      } else {
+        icoBox.innerHTML = SVG_ICONS.folder;
       }
 
-      const info = document.createElement("div");
-      info.className = "sr-text";
-      info.style.cursor = "pointer";
-      info.innerHTML = `<div class="sr-name"></div><div class="sr-sub"></div>`;
-      info.querySelector(".sr-name").textContent = f.name;
-      info.querySelector(".sr-sub").textContent = `${f.sizeText} • ${f.addedAt}`;
-      info.addEventListener("click", () => send("launchPath", { path: f.path }));
-      row.appendChild(info);
+      const extMatch = (f.name || "").match(/\.([a-z0-9]{1,5})$/i);
+      const extLabel = f.isDirectory ? "KLASÖR" : (extMatch ? extMatch[1].toUpperCase() : "DOSYA");
+
+      const meta = document.createElement("div");
+      meta.className = "shelf-meta";
+      meta.title = `${f.name}\nAçmak için tıklayın`;
+      meta.innerHTML = `
+        <div class="shelf-fn"></div>
+        <div class="shelf-sub"><span class="shelf-ext-badge">${extLabel}</span><span></span></div>
+      `;
+      meta.querySelector(".shelf-fn").textContent = f.name;
+      meta.querySelector(".shelf-sub span:last-child").textContent = `${f.sizeText} • ${f.addedAt}`;
+      meta.addEventListener("click", () => send("launchPath", { path: f.path }));
+
+      const btnDel = document.createElement("button");
+      btnDel.className = "sh-ico-btn danger";
+      btnDel.title = "Raftan Kaldır";
+      btnDel.innerHTML = SVG_ICONS.close;
+      btnDel.addEventListener("click", () => send("removeShelfFile", { id: f.id }));
+
+      top.append(icoBox, meta, btnDel);
+      row.appendChild(top);
+
+      // Bottom line: Crisp Vector Action Pills (left) + Quick File Utilities (right)
+      const actions = document.createElement("div");
+      actions.className = "shelf-actions";
+
+      const actLeft = document.createElement("div");
+      actLeft.className = "shelf-act-left";
+
+      const isImgFile = /\.(webp|png|jpe?g|bmp|gif)$/i.test(f.name || "");
+      if (isImgFile && state.settings.enableFloatingPip !== false) {
+        const btnPip = document.createElement("button");
+        btnPip.className = "sh-pill-btn";
+        btnPip.innerHTML = `${SHELF_SVGS.pip}<span>PiP</span>`;
+        btnPip.title = "Görseli Masaüstünde Yüzen Kart (PiP) Olarak Sabitle";
+        btnPip.addEventListener("click", () => send("spawnPipImage", { path: f.path }));
+        actLeft.appendChild(btnPip);
+      }
+
+      if (isImgFile && state.settings.enableImageConverter !== false) {
+        const btnConv = document.createElement("button");
+        btnConv.className = "sh-pill-btn accent";
+        btnConv.innerHTML = `${SHELF_SVGS.convert}<span>Dönüştür</span>`;
+        btnConv.title = "PNG / JPG / WEBP Dönüştürücüde Aç";
+        btnConv.addEventListener("click", () => {
+          send("loadConvertImageByPath", { path: f.path });
+          switchTab("tools");
+          el("subtoolBtnConverter")?.click();
+        });
+        actLeft.appendChild(btnConv);
+      }
+
+      if (state.settings.enableWifiDrop !== false && !f.isDirectory) {
+        const btnWifi = document.createElement("button");
+        btnWifi.className = "sh-pill-btn";
+        btnWifi.innerHTML = `${SHELF_SVGS.qr}<span>QR</span>`;
+        btnWifi.title = "Wi-Fi QR ile Telefona Gönder";
+        btnWifi.addEventListener("click", () => {
+          switchTab("tools");
+          document.querySelector('[data-tool="qrvoice"]')?.click();
+          setQrSubMode("wifi");
+          send("wifiShareStart", { path: f.path });
+        });
+        actLeft.appendChild(btnWifi);
+      }
+
+      const actRight = document.createElement("div");
+      actRight.className = "shelf-act-right";
 
       const btnCopy = document.createElement("button");
-      btnCopy.className = "tiny-btn ico-only";
+      btnCopy.className = "sh-ico-btn";
       btnCopy.innerHTML = SVG_ICONS.copy;
       btnCopy.title = "Dosyayı Panoya Kopyala";
       btnCopy.addEventListener("click", () => {
@@ -2419,55 +2493,16 @@
         showToast("Dosya panoya kopyalandı");
       });
 
-      const isImgFile = /\.(webp|png|jpe?g|bmp|gif)$/i.test(f.name || "");
-      if (isImgFile && state.settings.enableFloatingPip !== false) {
-        const btnPip = document.createElement("button");
-        btnPip.className = "tiny-btn";
-        btnPip.textContent = "📌 PiP";
-        btnPip.title = "Görseli Masaüstünde Yüzen Kart (PiP) Olarak Sabitle";
-        btnPip.addEventListener("click", () => send("spawnPipImage", { path: f.path }));
-        row.appendChild(btnPip);
-      }
-
-      if (isImgFile && state.settings.enableImageConverter !== false) {
-        const btnConv = document.createElement("button");
-        btnConv.className = "tiny-btn accent";
-        btnConv.textContent = "Çevir";
-        btnConv.title = "PNG / JPG / WEBP Dönüştürücüde Aç";
-        btnConv.addEventListener("click", () => {
-          send("loadConvertImageByPath", { path: f.path });
-          switchTab("tools");
-          el("subtoolBtnConverter")?.click();
-        });
-        row.appendChild(btnConv);
-      }
-
-      if (state.settings.enableWifiDrop !== false && !f.isDirectory) {
-        const btnWifi = document.createElement("button");
-        btnWifi.className = "tiny-btn";
-        btnWifi.textContent = "📲 QR";
-        btnWifi.title = "Wi-Fi ile Telefona Gönder";
-        btnWifi.addEventListener("click", () => {
-          switchTab("tools");
-          document.querySelector('[data-tool="qrvoice"]')?.click();
-          setQrSubMode("wifi");
-          send("wifiShareStart", { path: f.path });
-        });
-        row.appendChild(btnWifi);
-      }
-
       const btnOpenDir = document.createElement("button");
-      btnOpenDir.className = "tiny-btn ico-only";
+      btnOpenDir.className = "sh-ico-btn";
       btnOpenDir.innerHTML = SVG_ICONS.folder;
       btnOpenDir.title = "Klasörde Göster";
       btnOpenDir.addEventListener("click", () => send("revealInExplorer", { path: f.path }));
 
-      const btnDel = document.createElement("button");
-      btnDel.className = "tiny-btn ico-only";
-      btnDel.innerHTML = SVG_ICONS.close;
-      btnDel.addEventListener("click", () => send("removeShelfFile", { id: f.id }));
+      actRight.append(btnCopy, btnOpenDir);
+      actions.append(actLeft, actRight);
+      row.appendChild(actions);
 
-      row.append(btnCopy, btnOpenDir, btnDel);
       box.appendChild(row);
     });
   }
@@ -2483,40 +2518,64 @@
 
     state.clipboard.forEach((c) => {
       const row = document.createElement("div");
-      row.className = "clip-row";
+      row.className = "clip-row" + (c.pinned ? " is-pinned" : "");
+
+      const body = document.createElement("div");
+      body.className = "clip-body";
+      body.title = `${c.text}\n\nTıkla: Panoya Kopyala`;
 
       const txt = document.createElement("div");
       txt.className = "clip-text";
       txt.textContent = c.text;
-      txt.title = c.text;
-      txt.addEventListener("click", () => {
+
+      const tm = document.createElement("div");
+      tm.className = "clip-time";
+      tm.textContent = c.pinned ? `Sabit • ${c.timestamp || ""}` : `${c.timestamp || "Kopyalandı"}`;
+
+      body.append(txt, tm);
+      body.addEventListener("click", () => {
         send("copyText", { text: c.text });
         showToast("Panoya kopyalandı");
       });
 
+      const acts = document.createElement("div");
+      acts.className = "clip-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "sh-ico-btn";
+      copyBtn.innerHTML = SVG_ICONS.copy;
+      copyBtn.title = "Kopyala";
+      copyBtn.addEventListener("click", () => {
+        send("copyText", { text: c.text });
+        showToast("Panoya kopyalandı");
+      });
+      acts.appendChild(copyBtn);
+
       if (state.settings.enableFloatingPip !== false) {
         const floatBtn = document.createElement("button");
-        floatBtn.className = "tiny-btn ico-only";
-        floatBtn.textContent = "📌";
-        floatBtn.title = "Masaüstüne Yüzen Not Olarak Bırak";
+        floatBtn.className = "sh-ico-btn";
+        floatBtn.innerHTML = SHELF_SVGS.pip;
+        floatBtn.title = "Masaüstüne Yüzen Not (PiP) Olarak Bırak";
         floatBtn.addEventListener("click", () => {
           send("spawnPipNote", { title: "Pano Notu", text: c.text, syncQuickNotes: false });
         });
-        row.appendChild(floatBtn);
+        acts.appendChild(floatBtn);
       }
 
       const pin = document.createElement("button");
-      pin.className = "tiny-btn ico-only" + (c.pinned ? " active" : "");
+      pin.className = "sh-ico-btn" + (c.pinned ? " active" : "");
       pin.innerHTML = SVG_ICONS.pin;
-      pin.title = "Sabitle";
+      pin.title = c.pinned ? "Sabitlemeyi Kaldır" : "Üste Sabitle";
       pin.addEventListener("click", () => send("togglePinClip", { id: c.id }));
 
       const del = document.createElement("button");
-      del.className = "tiny-btn ico-only";
+      del.className = "sh-ico-btn danger";
+      del.title = "Sil";
       del.innerHTML = SVG_ICONS.close;
       del.addEventListener("click", () => send("deleteClip", { id: c.id }));
 
-      row.append(txt, pin, del);
+      acts.append(pin, del);
+      row.append(body, acts);
       box.appendChild(row);
     });
   }

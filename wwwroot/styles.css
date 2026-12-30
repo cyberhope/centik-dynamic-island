@@ -4012,9 +4012,11 @@ body[data-font="editorial"] .sr-name {
 /* --- TAB 4: SHELF & CLIPBOARD --- */
 .split-two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -4022,57 +4024,265 @@ body[data-font="editorial"] .sr-name {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .btn-group {
   display: flex;
+  align-items: center;
   gap: 4px;
 }
 
 .shelf-list, .clip-list, .todo-list {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
-  background: rgba(255, 255, 255, 0.03);
+  overflow-x: hidden;
+  background: rgba(255, 255, 255, 0.026);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  padding: 7px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 5.5px;
 }
 
 .empty-hint {
   margin: auto;
   text-align: center;
   color: var(--text-muted);
-  font-size: 11.5px;
+  font-size: 11.4px;
   padding: 18px;
   line-height: 1.5;
 }
 
-.shelf-row, .clip-row {
+/* Redesigned Structured Bento File Card in Dosya Rafı */
+.shelf-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.068);
+  border-radius: 11px;
+  padding: 7px 8px;
+  min-width: 0;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.shelf-row:hover {
+  border-color: rgba(var(--accent-rgb), 0.38);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
+}
+
+.shelf-top {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.045);
-  border-radius: 10px;
-  padding: 6px 8px;
-  font-size: 11.8px;
+  min-width: 0;
 }
 
-.shelf-row:hover, .clip-row:hover {
-  background: rgba(255, 255, 255, 0.09);
+.shelf-ico-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
-.clip-text {
+.shelf-ico-box img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.shelf-meta {
   flex: 1;
-  font-family: var(--font-mono);
-  font-size: 11.2px;
+  min-width: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.shelf-fn {
+  font-size: 11.6px;
+  font-weight: 600;
+  color: #f4f6fc;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.shelf-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.4px;
+  color: #8f98b2;
+}
+
+.shelf-ext-badge {
+  font-family: var(--font-mono);
+  font-size: 8.3px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 0.5px 5px;
+  border-radius: 4px;
+  background: rgba(var(--accent-rgb), 0.18);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  color: #e6ebff;
+}
+
+.shelf-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  min-width: 0;
+}
+
+.shelf-act-left,
+.shelf-act-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sh-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #d6deef;
+  font-size: 9.8px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.sh-pill-btn .v-ico {
+  width: 11px;
+  height: 11px;
+  color: var(--accent);
+  filter: brightness(1.25);
+}
+
+.sh-pill-btn:hover {
+  background: rgba(var(--accent-rgb), 0.24);
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: #fff;
+}
+
+.sh-pill-btn.accent {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  color: #eef2ff;
+}
+
+.sh-ico-btn {
+  width: 23px;
+  height: 23px;
+  border-radius: 6.5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9ba5be;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sh-ico-btn svg,
+.sh-ico-btn .v-ico {
+  width: 11.5px;
+  height: 11.5px;
+}
+
+.sh-ico-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.sh-ico-btn.active {
+  background: rgba(var(--accent-rgb), 0.26);
+  border-color: rgba(var(--accent-rgb), 0.6);
+  color: #fff;
+}
+
+.sh-ico-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fecdd3;
+}
+
+/* Redesigned Crisp Clipboard Row in Pano Geçmişi */
+.clip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 10px;
+  padding: 6px 8px;
+  min-width: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.clip-row:hover {
+  border-color: rgba(var(--accent-rgb), 0.36);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
+}
+
+.clip-row.is-pinned {
+  border-color: rgba(var(--accent-rgb), 0.42);
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.12), rgba(255, 255, 255, 0.025));
+}
+
+.clip-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+  cursor: pointer;
+}
+
+.clip-text {
+  font-family: var(--font-mono);
+  font-size: 10.9px;
+  font-weight: 500;
+  color: #eef2ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clip-time {
+  font-family: var(--font-mono);
+  font-size: 8.6px;
+  color: #7f89a3;
+}
+
+.clip-actions {
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+  flex-shrink: 0;
 }
 
 /* --- TAB 5: TOOLS --- */

@@ -15,6 +15,7 @@ public static class NativeMethods
     public const int WS_EX_TRANSPARENT = 0x00000020;
     public const int WS_EX_TOOLWINDOW = 0x00000080;
     public const int WS_EX_LAYERED = 0x00080000;
+    public const int WS_EX_NOREDIRECTIONBITMAP = 0x00200000;
     public const int WS_EX_NOACTIVATE = 0x08000000;
 
     public const int WM_HOTKEY = 0x0312;
@@ -129,6 +130,9 @@ public static class NativeMethods
     private static extern bool IsWindowVisible(IntPtr hWnd);
 
     [DllImport("user32.dll")]
+    public static extern bool IsWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
     private static extern bool IsIconic(IntPtr hWnd);
 
     [DllImport("user32.dll")]
@@ -208,6 +212,55 @@ public static class NativeMethods
 
         if (desired != exStyle)
             SetWindowLong(hwnd, GWL_EXSTYLE, desired);
+    }
+
+    public static void EnsureOverlayBackingClickThrough(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return;
+        int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+        int desired = ex | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
+        if (desired != ex)
+            SetWindowLong(hwnd, GWL_EXSTYLE, desired);
+    }
+
+    /// <summary>
+    /// WebView2CompositionControl spawns a top-level msedgewebview2 Chrome_WidgetWin_1 backing window
+    /// at HWND_BOTTOM (directly above Windows Explorer's Progman desktop) with WS_EX_NOREDIRECTIONBITMAP
+    /// &amp; WS_EX_LAYERED, but WITHOUT WS_EX_TRANSPARENT — which otherwise swallows all clicks on Desktop icons!
+    /// Adding WS_EX_TRANSPARENT lets 100% of desktop clicks pass straight through to Progman/WorkerW.
+    /// </summary>
+    public static IntPtr MakeWebViewCompositionBackingClickThrough(uint browserPid, string hostTitle)
+    {
+        IntPtr matched = IntPtr.Zero;
+        try
+        {
+            EnumWindows((h, _) =>
+            {
+                if (!IsWindowVisible(h)) return true;
+                int ex = GetWindowLong(h, GWL_EXSTYLE);
+                if ((ex & WS_EX_NOREDIRECTIONBITMAP) == 0 || (ex & WS_EX_NOACTIVATE) == 0)
+                    return true;
+
+                if (!string.Equals(GetWindowClass(h), "Chrome_WidgetWin_1", StringComparison.Ordinal))
+                    return true;
+
+                GetWindowThreadProcessId(h, out uint pid);
+                bool pidMatch = browserPid != 0 && pid == browserPid;
+                bool titleMatch = !string.IsNullOrEmpty(hostTitle) &&
+                                  string.Equals(GetWindowTitle(h), hostTitle, StringComparison.Ordinal);
+
+                if (pidMatch || titleMatch)
+                {
+                    EnsureOverlayBackingClickThrough(h);
+                    matched = h;
+                }
+                return true;
+            }, IntPtr.Zero);
+        }
+        catch
+        {
+        }
+        return matched;
     }
 
     public static bool IsCapsLockOn() => (GetKeyState(0x14) & 0x0001) != 0;

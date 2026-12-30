@@ -148,6 +148,41 @@
       line-height: 1.4;
     }
 
+    .quit-app-btn {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.34);
+      color: #fecaca;
+      font-family: var(--font-body);
+      font-size: 12.6px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .quit-app-btn:hover {
+      background: rgba(239, 68, 68, 0.26);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fff;
+    }
+
+    .quit-app-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     /* Main Content */
     .main-area {
       height: 100%;
@@ -571,6 +606,11 @@
         ● <b>Canlı Senkronizasyon</b><br/>
         Burada yaptığınız her değişiklik üstteki Çentik'e anında uygulanır.
       </div>
+
+      <button id="btnQuitCentik" class="quit-app-btn" title="Çentik programını tamamen kapatır">
+        <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        <span>Çentik'i Kapat (Çıkış)</span>
+      </button>
     </aside>
 
     <!-- Right Content Area -->
@@ -1102,6 +1142,7 @@
       }, true);
 
       el("btnResetHotkeys").addEventListener("click", () => send("resetHotkeys"));
+      el("btnQuitCentik")?.addEventListener("click", () => send("quitApp"));
 
       // Weather & Automation
       el("btnSaveCity").addEventListener("click", async () => {

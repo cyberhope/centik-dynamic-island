@@ -43,6 +43,8 @@ public partial class MainWindow : Window
     private static extern short GetAsyncKeyState(int vKey);
 
     private IntPtr _hwnd;
+    private IntPtr _wv2BackingHwnd;
+    private uint _wv2BrowserPid;
     private bool _webReady;
     private bool _isExpanded;
     private bool _isPinned;
@@ -199,9 +201,9 @@ public partial class MainWindow : Window
             });
         };
 
-        _hitTimer = new DispatcherTimer(DispatcherPriority.Input)
+        _hitTimer = new DispatcherTimer(DispatcherPriority.Render)
         {
-            Interval = TimeSpan.FromMilliseconds(25)
+            Interval = TimeSpan.FromMilliseconds(22)
         };
         _hitTimer.Tick += OnHitTestTick;
 
@@ -406,6 +408,26 @@ public partial class MainWindow : Window
             CoreWebView2HostResourceAccessKind.Allow);
 
         core.Navigate("https://centik.app/index.html");
+
+        try
+        {
+            _wv2BrowserPid = core.BrowserProcessId;
+        }
+        catch
+        {
+            _wv2BrowserPid = 0;
+        }
+        EnsureWebViewBackingWindowClickThrough();
+    }
+
+    private void EnsureWebViewBackingWindowClickThrough()
+    {
+        if (_wv2BackingHwnd != IntPtr.Zero && NativeMethods.IsWindow(_wv2BackingHwnd))
+        {
+            NativeMethods.EnsureOverlayBackingClickThrough(_wv2BackingHwnd);
+            return;
+        }
+        _wv2BackingHwnd = NativeMethods.MakeWebViewCompositionBackingClickThrough(_wv2BrowserPid, "Çentik");
     }
 
     private void PositionOnSelectedMonitor()
@@ -431,10 +453,29 @@ public partial class MainWindow : Window
         Left = scrLeftDip;
         Top = scrTopDip;
         Topmost = true;
+
+        if (!_webReady)
+        {
+            double initW = 412;
+            double initH = 42;
+            double initX = Math.Max(0, (Width - initW) / 2.0);
+            _compactRect = new Rect(initX, 0, initW, initH);
+            _expandedRect = new Rect(Math.Max(0, (Width - 768) / 2.0), 0, 768, 336);
+            _currentReportedRect = _compactRect;
+            HitBacking.Margin = new Thickness(_compactRect.X, 0, 0, 0);
+            HitBacking.Width = _compactRect.Width;
+            HitBacking.Height = _compactRect.Height;
+        }
+        EnsureWebViewBackingWindowClickThrough();
     }
 
     private void OnHitTestTick(object? sender, EventArgs e)
     {
+        if (_wv2BackingHwnd != IntPtr.Zero)
+        {
+            NativeMethods.EnsureOverlayBackingClickThrough(_wv2BackingHwnd);
+        }
+
         if (_hwnd == IntPtr.Zero || !_webReady || _modalOpen)
             return;
 
@@ -479,10 +520,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        Rect activeRect = _isExpanded ? _expandedRect : _compactRect;
-        // Merge with latest DOM rect so animations and dynamic heights are always covered
-        Rect checkRect = Rect.Union(activeRect, _currentReportedRect);
-        checkRect.Inflate(8, 6);
+        // Use exact live DOM rect reported by ResizeObserver & 60fps transition tracker
+        Rect checkRect = _currentReportedRect;
+        checkRect.Inflate(7, 5);
         checkRect.Y = -4; // Fitts's law top screen edge catch
 
         bool inside = checkRect.Contains(localDip);
@@ -571,6 +611,9 @@ public partial class MainWindow : Window
         _isResizing = false;
         _geminiWindow?.HideOverlay();
         _currentReportedRect = _compactRect;
+        HitBacking.Margin = new Thickness(_compactRect.X, _compactRect.Y, 0, 0);
+        HitBacking.Width = _compactRect.Width;
+        HitBacking.Height = _compactRect.Height;
         NativeMethods.SetClickThrough(_hwnd, true);
         SendToWeb("stateChange", new { expanded = false, reason = "leave", pinned = _isPinned });
     }
@@ -608,6 +651,7 @@ public partial class MainWindow : Window
 
     private async void OnTelemetryTick(object? sender, EventArgs e)
     {
+        EnsureWebViewBackingWindowClickThrough();
         if (!_webReady) return;
 
         // Track last active external app window for Always-on-Top quick button
@@ -825,6 +869,7 @@ public partial class MainWindow : Window
             {
                 case "ready":
                     _webReady = true;
+                    _wv2BackingHwnd = NativeMethods.MakeWebViewCompositionBackingClickThrough(_wv2BrowserPid, "Çentik");
                     SendInitialState();
                     OnTelemetryTick(this, EventArgs.Empty);
                     break;
@@ -836,10 +881,16 @@ public partial class MainWindow : Window
                     double w = root.GetProperty("width").GetDouble();
                     double h = root.GetProperty("height").GetDouble();
                     bool exp = root.GetProperty("expanded").GetBoolean();
-                    var rect = new Rect(Math.Max(0, x), Math.Max(0, y), Math.Max(80, w), Math.Max(26, h));
+                    double maxW = Math.Max(460, Math.Min(Width, 980));
+                    double maxH = (!exp && !_isExpanded && !_popupCardOpen && !_alarmHoldOpen) ? 110 : Math.Max(220, Height);
+                    var rect = new Rect(
+                        Math.Clamp(x, 0, Math.Max(0, Width - 80)),
+                        Math.Clamp(y, 0, Math.Max(0, Height - 26)),
+                        Math.Clamp(w, 80, maxW),
+                        Math.Clamp(h, 26, maxH));
                     _currentReportedRect = rect;
                     if (exp) _expandedRect = rect;
-                    else _compactRect = rect;
+                    else if (!_popupCardOpen) _compactRect = rect;
 
                     HitBacking.Margin = new Thickness(rect.X, rect.Y, 0, 0);
                     HitBacking.Width = rect.Width;
@@ -1946,6 +1997,10 @@ public partial class MainWindow : Window
                     SendToWeb("hotkeysUpdated", payload);
                     break;
                 }
+
+                case "quitApp":
+                    Dispatcher.Invoke(Close);
+                    break;
             }
         }
         catch

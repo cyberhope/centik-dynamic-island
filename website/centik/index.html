@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çentik — Windows 11 Dynamic Island | TechYazılım</title>
+  <meta name="description" content="macOS Dynamic Island deneyimini canlı WASAPI ses spektrumu, sıfır parlamalı bildirim yakalayıcı, Bluetooth kapsülü, Gemini AI ve 20+ üretkenlik aracıyla Windows 11 masaüstünüze taşıyan ücretsiz açık kaynaklı uygulama." />
+  <meta property="og:title" content="Çentik — Windows 11 Dynamic Island | TechYazılım" />
+  <meta property="og:description" content="Canlı müzik spektrumu, sıfır parlamalı Windows bildirimleri, AirPods tarzı Bluetooth kapsülü, Gemini yapay zeka ve yüzen PiP notlarla Windows masaüstünüzün yeni komuta merkezi." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.techyazilim.com/centik/" />
+  <meta property="og:site_name" content="TechYazılım" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230c0d16'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%2310b981' stroke-width='4'/%3E%3Crect x='17' y='26' width='30' height='12' rx='6' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Site Editorial Tech Typography */
+      --site-display: "Bricolage Grotesque", sans-serif;
+      --site-serif: "Instrument Serif", Georgia, serif;
+      --site-body: "Plus Jakarta Sans", system-ui, sans-serif;
+      --site-mono: "JetBrains Mono", monospace;
+
+      /* Real Notch Tokens (1:1 with Centik App) */
+      --accent: #10b981;
+      --accent-rgb: 16, 185, 129;
+      --ambient-rgb: 16, 185, 129;
+      --brand-purple: #8b5cf6;
+      --bg-page: #06070b;
+      --bg-elev: rgba(255, 255, 255, 0.035);
+      --border-site: rgba(255, 255, 255, 0.08);
+      --text-site: #f5f7ff;
+      --muted-site: #949eb8;
+
+      --notch-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      --notch-body: "Plus Jakarta Sans", sans-serif;
+      --bg-card: rgba(255, 255, 255, 0.055);
+      --bg-card-hover: rgba(255, 255, 255, 0.1);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+    }
+
+    @property --spin-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-page);
+      color: var(--text-site);
+      font-family: var(--site-body);
+      font-feature-settings: "cv02", "cv03", "cv04", "ss01";
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(960px 500px at 50% -90px, rgba(16, 185, 129, 0.16), transparent 68%),
+        radial-gradient(720px 440px at 82% 18%, rgba(139, 92, 246, 0.14), transparent 70%),
+        var(--bg-page);
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Crisp Vector Icons (Exact match with real Centik app) */
+    .v-ico {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.95;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .v-ico.fill-ico, .fill-ico {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    /* --- TOP NAVBAR --- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px) saturate(1.5);
+      background: rgba(6, 7, 11, 0.78);
+      border-bottom: 1px solid var(--border-site);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-orb {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.38);
+    }
+    .logo-orb span {
+      width: 17px;
+      height: 7px;
+      border-radius: 99px;
+      background: #fff;
+    }
+
+    .brand-name {
+      font-family: var(--site-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .by-badge {
+      font-family: var(--site-mono);
+      font-size: 10.8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 4px 11px;
+      border-radius: 99px;
+      transition: all 0.18s ease;
+    }
+    .by-badge:hover {
+      background: rgba(16, 185, 129, 0.24);
+      color: #fff;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 13.8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--muted-site);
+    }
+    .nav-links a:hover { color: #fff; }
+
+    .nav-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-family: var(--site-display);
+      font-size: 13.8px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      border: 1px solid var(--border-site);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .site-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .site-btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.34);
+    }
+    .site-btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.48);
+    }
+
+    .site-btn-lg {
+      padding: 14px 28px;
+      font-size: 15.5px;
+      border-radius: 14px;
+    }
+
+    /* --- EDITORIAL HERO SECTION --- */
+    .hero {
+      padding: 62px 0 40px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--site-mono);
+      font-size: 11.2px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 6px 16px;
+      border-radius: 99px;
+      margin-bottom: 24px;
+    }
+    .eyebrow i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    .hero h1 {
+      font-family: var(--site-display);
+      font-size: clamp(36px, 5.6vw, 66px);
+      font-weight: 800;
+      letter-spacing: -0.042em;
+      line-height: 1.04;
+      max-width: 920px;
+      margin: 0 auto 20px;
+      color: #ffffff;
+    }
+
+    .hero h1 em {
+      font-family: var(--site-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      padding: 0 4px;
+      background: linear-gradient(120deg, #6ee7b7 0%, #38bdf8 55%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-family: var(--site-body);
+      font-size: clamp(15.5px, 1.75vw, 18px);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--muted-site);
+      max-width: 720px;
+      margin: 0 auto 30px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .hero-meta {
+      font-family: var(--site-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      color: #6e7894;
+      margin-bottom: 38px;
+    }
+
+    /* Demo Switcher Tabs */
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .demo-tab {
+      font-family: var(--site-display);
+      font-size: 12.8px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border-site);
+      background: rgba(255, 255, 255, 0.038);
+      color: var(--muted-site);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .demo-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .demo-tab.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.68);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.22);
+    }
+
+    /* --- DESKTOP BEZEL STAGE HOSTING THE AUTHENTIC 1:1 CENTIK UI --- */
+    .monitor-stage {
+      position: relative;
+      max-width: 960px;
+      min-height: 432px;
+      margin: 0 auto;
+      padding: 0 16px 66px;
+      border-radius: 26px;
+      border: 1.5px solid rgba(255, 255, 255, 0.13);
+      background:
+        radial-gradient(640px 260px at 50% 0%, rgba(var(--ambient-rgb), 0.2), transparent 72%),
+        radial-gradient(500px 300px at 15% 85%, rgba(56, 189, 248, 0.08), transparent 70%),
+        linear-gradient(180deg, #111622 0%, #090b12 100%);
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.82),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .stage-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at 50% 35%, black, transparent 85%);
+      pointer-events: none;
+    }
+
+    .stage-caption {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--site-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(0, 0, 0, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 5px 14px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* =======================================================================
+       AUTHENTIC 1:1 CENTIK NOTCH SHELL (Exact CSS & Vector Layout from App)
+       ======================================================================= */
+    .real-notch {
+      position: relative;
+      z-index: 5;
+      background: rgba(8, 8, 13, 0.96);
+      color: #f7f8fc;
+      font-family: var(--notch-body);
+      text-align: left;
+      border-radius: 0 0 24px 24px;
+      box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 0 0 1px rgba(var(--ambient-rgb), 0.26),
+        0 14px 36px rgba(0, 0, 0, 0.72),
+        0 6px 30px rgba(var(--ambient-rgb), 0.32);
+      transition:
+        width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.32s ease,
+        box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .real-notch[data-skin="glass"] {
+      background: linear-gradient(165deg, rgba(24, 27, 42, 0.84), rgba(12, 14, 24, 0.9));
+      backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: inset 0 -1.5px 0 rgba(255, 255, 255, 0.32), inset 1px 0 0 rgba(255, 255, 255, 0.18), inset -1px 0 0 rgba(255, 255, 255, 0.18), 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+    .real-notch[data-skin="oled"] {
+      background: #000000 !important;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.92);
+    }
+    .real-notch[data-skin="matrix"] {
+      background: repeating-linear-gradient(0deg, rgba(16, 185, 129, 0.04) 0px, rgba(16, 185, 129, 0.04) 1px, transparent 1px, transparent 3px), rgba(3, 12, 9, 0.97);
+      box-shadow: inset 0 -1.5px 0 rgba(16, 185, 129, 0.55), inset 1px 0 0 rgba(16, 185, 129, 0.25), inset -1px 0 0 rgba(16, 185, 129, 0.25), 0 14px 36px rgba(0, 0, 0, 0.8), 0 4px 22px rgba(16, 185, 129, 0.28);
+    }
+    .real-notch[data-skin="rgb"]::after,
+    .real-notch.state-alarm::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 0 2px 2px 2px;
+      background: conic-gradient(from var(--spin-angle), #ff0055, #ff9900, #ffee00, #00ff88, #00ccff, #8b5cf6, #ff0055);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 55;
+      animation: spinRim 3s linear infinite;
+    }
+    @keyframes spinRim { to { --spin-angle: 360deg; } }
+
+    .real-notch.state-expanded { width: 768px; height: auto; }
+    .real-notch.state-idle { width: 416px; height: 40px; border-radius: 0 0 21px 21px; }
+    .real-notch.state-song { width: 458px; height: 88px; border-radius: 0 0 25px 25px; }
+    .real-notch.state-bt { width: 458px; height: 88px; border-radius: 0 0 25px 25px; }
+    .real-notch.state-notif { width: 458px; height: 88px; border-radius: 0 0 25px 25px; }
+    .real-notch.state-alarm { width: 520px; height: 152px; border-radius: 0 0 30px 30px; }
+
+    .n-pane { display: none; width: 100%; height: 100%; }
+    .n-pane.active { display: flex; }
+
+    /* 1. Authentic Expanded View */
+    .rn-expanded {
+      height: auto;
+      flex-direction: column;
+      padding: 9px 13px 13px;
+      gap: 7px;
+      position: relative;
+    }
+
+    .rn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rn-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2.5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .rn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      background: transparent;
+      border: none;
+      color: #98a0b8;
+      font-size: 10.7px;
+      font-weight: 600;
+      padding: 4.5px 7.5px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .rn-pill svg { width: 13.5px; height: 13.5px; }
+    .rn-pill:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .rn-pill.gemini { color: #c4b5fd; }
+    .rn-pill.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.36), rgba(var(--accent-rgb), 0.16));
+      box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.55), 0 2px 10px rgba(var(--accent-rgb), 0.2);
+    }
+
+    .rn-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rn-icon-btn {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: #98a0b8;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rn-icon-btn:hover, .rn-icon-btn.active {
+      background: rgba(var(--accent-rgb), 0.28);
+      border-color: rgba(var(--accent-rgb), 0.6);
+      color: #fff;
+    }
+    .rn-red-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: #f43f5e;
+      box-shadow: 0 0 6px #f43f5e;
+    }
+
+    /* Authentic Media Card (Spectrum clipped strictly inside this card!) */
+    .rn-media-card {
+      position: relative;
+      border-radius: 15px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 12px;
+      overflow: hidden;
+    }
+
+    .rn-media-spec {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.27;
+    }
+
+    .rn-media-main {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .rn-album-box {
+      width: 62px;
+      height: 62px;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+      background: #14161d;
+    }
+    .rn-album-box svg { width: 100%; height: 100%; display: block; }
+
+    .rn-media-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rn-meta-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rn-source-badge {
+      font-family: var(--site-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 2.5px 8px;
+      border-radius: 99px;
+      background: rgba(var(--ambient-rgb), 0.22);
+      border: 1px solid rgba(var(--ambient-rgb), 0.45);
+      color: #ecfdf5;
+    }
+
+    .rn-eq-mini {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 11px;
+    }
+    .rn-eq-mini span {
+      width: 2.6px;
+      background: rgb(var(--ambient-rgb));
+      border-radius: 3px;
+      animation: eqMini 0.65s ease-in-out infinite alternate;
+    }
+    .rn-eq-mini span:nth-child(1) { height: 45%; animation-duration: 0.52s; }
+    .rn-eq-mini span:nth-child(2) { height: 95%; animation-duration: 0.44s; }
+    .rn-eq-mini span:nth-child(3) { height: 60%; animation-duration: 0.68s; }
+    .rn-eq-mini span:nth-child(4) { height: 100%; animation-duration: 0.5s; }
+    @keyframes eqMini { 0% { height: 25%; } 100% { height: 100%; } }
+
+    .rn-lyric-pill {
+      margin-left: auto;
+      background: rgba(var(--accent-rgb), 0.18);
+      border: 1px solid rgba(var(--accent-rgb), 0.42);
+      color: #ecfdf5;
+      border-radius: 99px;
+      padding: 1.5px 8px;
+      font-family: var(--notch-display);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .rn-song-title {
+      font-family: var(--notch-display);
+      font-size: 16.2px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(90deg, #ffffff 0%, #eef2fa 72%, rgba(var(--ambient-rgb), 0.95) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .rn-song-artist {
+      font-size: 11.8px;
+      font-weight: 500;
+      color: #aeb6cc;
+    }
+
+    .rn-timeline {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 4px;
+    }
+    .rn-time-lbl {
+      font-family: var(--site-mono);
+      font-size: 10.2px;
+      font-weight: 600;
+      color: #b4bcd4;
+    }
+    .rn-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .rn-track-fill {
+      width: 68%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), rgb(var(--ambient-rgb)));
+      box-shadow: 0 0 10px rgba(var(--ambient-rgb), 0.6);
+    }
+
+    .rn-ctrls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .rn-cbtn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .rn-cbtn svg { width: 16px; height: 16px; }
+    .rn-cbtn.play {
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      border-color: transparent;
+      box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.5);
+    }
+
+    /* Authentic Volume & Brightness Sliders Row */
+    .rn-sliders-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .rn-slider-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 5px 10px;
+    }
+
+    .rn-range {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+    .rn-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .rn-sval {
+      font-family: var(--site-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #cfd5e6;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .rn-mini-trig {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #98a0b8;
+      border-radius: 7px;
+      padding: 3px 5px;
+      cursor: pointer;
+      display: inline-flex;
+    }
+    .rn-mini-trig:hover { color: #fff; background: rgba(var(--accent-rgb), 0.28); }
+
+    /* Authentic Bento Row: 4-Tile System Monitor + Big Clock/Weather Card */
+    .rn-bento-row {
+      display: grid;
+      grid-template-columns: 1.38fr 0.92fr;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .rn-sys-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .rn-tile {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
+      border: 1px solid rgba(255, 255, 255, 0.065);
+      border-radius: 11px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .rn-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.6px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: #98a0b8;
+    }
+    .rn-tile-top span { display: inline-flex; align-items: center; gap: 4px; }
+    .rn-tile-top svg { width: 11.5px; height: 11.5px; color: var(--accent); }
+    .rn-tile-top strong {
+      font-family: var(--site-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f7f8fc;
+    }
+
+    .rn-mbar {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+    .rn-mfill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.72), var(--accent));
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.45);
+    }
+
+    .rn-msub {
+      font-family: var(--site-mono);
+      font-size: 9.2px;
+      color: #8f98b2;
+    }
+
+    .rn-net-pill {
+      font-family: var(--site-mono);
+      font-size: 8.6px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(var(--accent-rgb), 0.18);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      color: #ecfdf5;
+    }
+
+    .rn-spark-box {
+      height: 16px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+    .rn-spark-box svg { width: 100%; height: 100%; display: block; }
+
+    .rn-net-rates {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--site-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .rn-weather-card {
+      background: linear-gradient(140deg, rgba(var(--accent-rgb), 0.22), rgba(255, 255, 255, 0.035));
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 9px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .rn-wc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--notch-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e6ecf8;
+    }
+
+    .rn-alarm-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--site-mono);
+      font-size: 9.8px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .rn-wc-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rn-big-clock {
+      font-family: var(--notch-display);
+      font-size: 35px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      color: #fff;
+    }
+    .rn-big-clock small {
+      font-family: var(--site-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-left: 2px;
+    }
+
+    .rn-wc-temp {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--site-mono);
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .rn-wc-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.6px;
+      color: #cfd6e8;
+    }
+    .rn-wc-city {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #34d399;
+    }
+
+    /* Compact & Drop-Down Capsule States */
+    .rn-idle {
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+    }
+    .rn-idle-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 10px var(--accent);
+    }
+    .rn-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--site-mono);
+      font-size: 11.8px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2.5px 9px;
+      border-radius: 99px;
+    }
+
+    .rn-capsule {
+      position: relative;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+    }
+    .rn-cap-art {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: rgba(var(--ambient-rgb), 0.22);
+      color: #fff;
+    }
+
+    /* Skin Switcher Strip */
+    .skin-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .skin-strip > span {
+      font-family: var(--site-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted-site);
+      margin-right: 4px;
+    }
+    .skin-btn {
+      font-family: var(--site-display);
+      font-size: 12.2px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-site);
+      background: rgba(255, 255, 255, 0.04);
+      color: #dce3f6;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .skin-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #fff;
+    }
+
+    /* --- SECTIONS & BENTO FEATURES --- */
+    .section { padding: 82px 0 24px; }
+
+    .sec-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+    .sec-head h2 {
+      font-family: var(--site-display);
+      font-size: clamp(28px, 3.8vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.036em;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+    .sec-head h2 em {
+      font-family: var(--site-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: #6ee7b7;
+    }
+    .sec-head p {
+      color: var(--muted-site);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feat-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-site);
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+    .feat-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(16, 185, 129, 0.42);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .feat-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #6ee7b7;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+    }
+    .feat-ico svg { width: 20px; height: 20px; }
+
+    .feat-card h3 {
+      font-family: var(--site-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .feat-card p {
+      font-size: 14px;
+      color: var(--muted-site);
+      line-height: 1.6;
+    }
+
+    /* Hotkeys & Install Split */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+    }
+
+    .panel-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-site);
+      border-radius: 22px;
+      padding: 30px;
+    }
+    .panel-box h3 {
+      font-family: var(--site-display);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    .hk-table { width: 100%; border-collapse: collapse; }
+    .hk-table tr { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .hk-table tr:last-child { border-bottom: none; }
+    .hk-table td { padding: 11px 4px; font-size: 14px; font-weight: 500; }
+    .hk-table td:last-child { text-align: right; }
+
+    kbd {
+      font-family: var(--site-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+      padding: 4px 10px;
+      border-radius: 7px;
+      color: #fff;
+    }
+
+    .step-list { display: flex; flex-direction: column; gap: 18px; }
+    .step-item { display: flex; gap: 14px; align-items: flex-start; }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+      font-family: var(--site-mono);
+      font-size: 13px; font-weight: 800;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .step-item h4 { font-family: var(--site-display); font-size: 15.5px; margin-bottom: 3px; }
+    .step-item p { font-size: 13.8px; color: var(--muted-site); line-height: 1.55; }
+
+    footer {
+      margin-top: 88px;
+      border-top: 1px solid var(--border-site);
+      padding: 36px 0 46px;
+      color: var(--muted-site);
+      font-size: 13.5px;
+    }
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .foot-links { display: flex; gap: 22px; font-weight: 600; }
+    .foot-links a:hover { color: #fff; }
+
+    @media (max-width: 960px) {
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .dual-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .monitor-stage { overflow-x: auto; justify-content: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand-cluster">
+        <div class="logo-orb"><span></span></div>
+        <span class="brand-name">Çentik</span>
+        <a href="https://www.techyazilim.com" class="by-badge" title="TechYazılım Ana Sayfasına Dön">TechYazılım Labs ↗</a>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#canli-gorunum">Gerçek Görünüm</a>
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#kisayollar">Kısayollar</a>
+        <a href="#kurulum">Kurulum</a>
+      </nav>
+
+      <div class="nav-cta-group">
+        <a href="https://github.com/cyberhope/centik-dynamic-island" target="_blank" rel="noopener" class="site-btn">GitHub Deposu</a>
+        <a id="navDownloadBtn" href="./Centik-win-x64.zip" class="site-btn site-btn-primary">İndir (v1.0.0)</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & 1:1 Authentic Centik Showcase -->
+    <section class="hero container" id="canli-gorunum">
+      <div class="eyebrow"><i></i> Açık Kaynak • Windows 10 &amp; 11 • .NET 9 + WebView2</div>
+      <h1>Windows 11 Masaüstünüzün Yeni <em>Dynamic Island</em> Deneyimi</h1>
+      <p class="hero-lead">
+        Canlı WASAPI müzik spektrumu, sıfır parlamalı Windows bildirim yakalayıcı, AirPods tarzı Bluetooth kulaklık kapsülü, Google Gemini yapay zeka, yüzen masaüstü PiP notları ve 20'den fazla yerleşik araç tek bir akıcı çentikte.
+      </p>
+
+      <div class="hero-actions">
+        <a id="heroDownloadBtn" href="./Centik-win-x64.zip" class="site-btn site-btn-primary site-btn-lg">
+          <svg class="v-ico" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Windows İçin Ücretsiz İndir</span>
+          <span id="verLabel" style="opacity:0.85;font-weight:600">(v1.0.0)</span>
+        </a>
+        <a href="https://github.com/cyberhope/centik-dynamic-island" target="_blank" rel="noopener" class="site-btn site-btn-lg">
+          <svg class="v-ico" style="width:16px;height:16px" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Kaynak Kodu &amp; GitHub</span>
+        </a>
+      </div>
+      <div class="hero-meta">Kurulumsuz Çalışır (.ZIP Çıkart &amp; Başlat) • MIT Lisansı • Tam Ekran Oyunlarda Otomatik Gizlenir</div>
+
+      <!-- Authentic State Switcher -->
+      <div class="demo-controls">
+        <button class="demo-tab active" data-state="expanded">Açık Komuta Merkezi (Gerçek Arayüz)</button>
+        <button class="demo-tab" data-state="song">Yeni Şarkı Bildirimi</button>
+        <button class="demo-tab" data-state="bt">Bluetooth Kulaklık Kapsülü</button>
+        <button class="demo-tab" data-state="notif">Windows Çentik Bildirimi</button>
+        <button class="demo-tab" data-state="alarm">Animasyonlu Takvim Alarmı</button>
+        <button class="demo-tab" data-state="idle">Kapalı Çentik (Saat &amp; Hava)</button>
+      </div>
+
+      <!-- Monitor Top Bezel Hosting the 1:1 Authentic Centik App UI -->
+      <div class="monitor-stage">
+        <div class="stage-grid-bg"></div>
+
+        <div id="realNotch" class="real-notch state-expanded" data-skin="obsidian">
+
+          <!-- STATE 1 (DEFAULT): 1:1 AUTHENTIC EXPANDED OVERVIEW UI -->
+          <div class="n-pane rn-expanded active" data-pane="expanded">
+            <!-- Exact Header with Vector Stroke Icons -->
+            <div class="rn-header">
+              <div class="rn-nav-pills">
+                <button class="rn-pill active">
+                  <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+                  <span>Genel</span>
+                </button>
+                <button class="rn-pill">
+                  <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+                  <span>Uygulama</span>
+                </button>
+                <button class="rn-pill">
+                  <svg class="v-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <span>Arama</span>
+                </button>
+                <button class="rn-pill gemini">
+                  <svg class="v-ico fill-ico" viewBox="0 0 24 24"><path d="M12 2C12.7 7.3 16.7 11.3 22 12C16.7 12.7 12.7 16.7 12 22C11.3 16.7 7.3 12.7 2 12C7.3 11.3 11.3 7.3 12 2Z"/></svg>
+                  <span>Gemini</span>
+                </button>
+                <button class="rn-pill">
+                  <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>Takvim</span>
+                </button>
+                <button class="rn-pill">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                  <span>Raf</span>
+                </button>
+                <button class="rn-pill">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  <span>Araçlar</span>
+                </button>
+              </div>
+
+              <div class="rn-actions">
+                <button class="rn-icon-btn" title="Çentik Bildirim Merkezi">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span class="rn-red-dot"></span>
+                </button>
+                <button class="rn-icon-btn" title="Yatay Konum Taşı (Sol ↔ Sağ)">
+                  <svg class="v-ico" viewBox="0 0 24 24"><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                </button>
+                <button class="rn-icon-btn" title="Uyanık Tut">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                </button>
+                <button class="rn-icon-btn" title="Bağımsız Ayarlar Penceresi">
+                  <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <button class="rn-icon-btn" title="Sabitle">
+                  <svg class="v-ico" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+                </button>
+                <button class="rn-icon-btn" title="Küçült">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Exact Media Card (Spectrum strictly inside media-card!) -->
+            <div class="rn-media-card">
+              <canvas id="cardSpectrumCanvas" class="rn-media-spec" width="720" height="104"></canvas>
+              <div class="rn-media-main">
+                <div class="rn-album-box">
+                  <svg viewBox="0 0 64 64">
+                    <defs>
+                      <linearGradient id="albG" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="55%" stop-color="#0f172a"/>
+                        <stop offset="100%" stop-color="#064e3b"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" fill="url(#albG)"/>
+                    <circle cx="32" cy="32" r="21" fill="none" stroke="rgba(16,185,129,0.45)" stroke-width="1.5"/>
+                    <circle cx="32" cy="32" r="13" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+                    <circle cx="32" cy="32" r="5" fill="#10b981"/>
+                  </svg>
+                </div>
+
+                <div class="rn-media-info">
+                  <div class="rn-meta-top">
+                    <span class="rn-source-badge">SPOTIFY</span>
+                    <div class="rn-eq-mini"><span></span><span></span><span></span><span></span></div>
+                    <span class="rn-lyric-pill">♪ Sözler</span>
+                  </div>
+                  <div class="rn-song-title">PRAYERS WILD ROSES REMIX BY FRAGRANCE.</div>
+                  <div class="rn-song-artist">PRAYERS SD</div>
+                  <div class="rn-timeline">
+                    <span class="rn-time-lbl">03:40</span>
+                    <div class="rn-track"><div class="rn-track-fill"></div></div>
+                    <span class="rn-time-lbl">04:15</span>
+                  </div>
+                </div>
+
+                <div class="rn-ctrls">
+                  <button class="rn-cbtn">
+                    <svg class="v-ico fill-ico" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                  </button>
+                  <button class="rn-cbtn play">
+                    <svg class="fill-ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                  </button>
+                  <button class="rn-cbtn">
+                    <svg class="v-ico fill-ico" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Exact Volume + Mixer + Bluetooth & Brightness Sliders Row -->
+            <div class="rn-sliders-row">
+              <div class="rn-slider-card">
+                <svg class="v-ico" style="color:#e2e6f3" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <input type="range" class="rn-range" min="0" max="100" value="100" oninput="this.nextElementSibling.textContent=this.value+'%'" />
+                <span class="rn-sval">100%</span>
+                <span class="rn-mini-trig" title="Uygulama Ses Mikseri">
+                  <svg class="v-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                </span>
+                <span class="rn-mini-trig" title="Bluetooth Cihaz & Kulaklık Merkezi">
+                  <svg class="v-ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                </span>
+              </div>
+              <div class="rn-slider-card">
+                <svg class="v-ico" style="color:#fbbf24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <input type="range" class="rn-range" min="10" max="100" value="100" oninput="this.nextElementSibling.textContent=this.value+'%'" />
+                <span class="rn-sval">100%</span>
+              </div>
+            </div>
+
+            <!-- Exact Bento Row: 4-Tile System Telemetry (with Live Sparkline) + Weather/Clock -->
+            <div class="rn-bento-row">
+              <div class="rn-sys-card">
+                <div class="rn-tile">
+                  <div class="rn-tile-top">
+                    <span><svg class="v-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>CPU</span>
+                    <strong>12%</strong>
+                  </div>
+                  <div class="rn-mbar"><div class="rn-mfill" style="width:12%"></div></div>
+                  <div class="rn-msub">12 çekirdek • 5sa 42dk</div>
+                </div>
+
+                <div class="rn-tile">
+                  <div class="rn-tile-top">
+                    <span><svg class="v-ico" viewBox="0 0 24 24"><path d="M6 19v-3M10 19v-3M14 19v-3M18 19v-3M8 11V9M16 11V9M12 11V9M2 15h20M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>RAM</span>
+                    <strong>74%</strong>
+                  </div>
+                  <div class="rn-mbar"><div class="rn-mfill" style="width:74%"></div></div>
+                  <div class="rn-msub">8.9 / 11.9 GB</div>
+                </div>
+
+                <div class="rn-tile">
+                  <div class="rn-tile-top">
+                    <span><svg class="v-ico" viewBox="0 0 24 24"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>DİSK</span>
+                    <strong>68%</strong>
+                  </div>
+                  <div class="rn-mbar"><div class="rn-mfill" style="width:68%"></div></div>
+                  <div class="rn-msub">152.4 GB boş / 476 GB</div>
+                </div>
+
+                <div class="rn-tile">
+                  <div class="rn-tile-top">
+                    <span><svg class="v-ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>AĞ</span>
+                    <em class="rn-net-pill" style="font-style:normal">Wi-Fi • 14ms</em>
+                  </div>
+                  <div class="rn-spark-box">
+                    <svg viewBox="0 0 120 22" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="spGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+                          <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                      <path id="liveSparkArea" fill="url(#spGrad)" d="M0,22 L120,22 Z"/>
+                      <path id="liveSparkLine" fill="none" stroke="#10b981" stroke-width="1.6" stroke-linecap="round" d="M0,18 L120,18"/>
+                    </svg>
+                  </div>
+                  <div class="rn-net-rates">
+                    <span style="color:#dce2f2"><b style="color:#34d399">↓</b> 4.8 MB/s</span>
+                    <span style="color:#dce2f2"><b style="color:#38bdf8">↑</b> 142 KB/s</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rn-weather-card">
+                <div class="rn-wc-top">
+                  <span id="rnFullDate">30 ARALIK • ÇARŞAMBA</span>
+                  <span class="rn-alarm-chip">
+                    <svg class="v-ico" style="width:10.5px;height:10.5px" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    21:00
+                  </span>
+                </div>
+
+                <div class="rn-wc-mid">
+                  <div class="rn-big-clock"><span id="rnBigHM">20:28</span><small id="rnBigSec">:34</small></div>
+                  <div class="rn-wc-temp">
+                    <svg style="width:28px;height:28px" viewBox="0 0 24 24" fill="none">
+                      <path d="M17.4 15.8H8a4.6 4.6 0 0 1-.6-9.15A5.6 5.6 0 0 1 18.3 8.8a3.6 3.6 0 0 1-.9 7Z" fill="#cbd5e1" fill-opacity="0.92"/>
+                      <g stroke="#38bdf8" stroke-width="2" stroke-linecap="round">
+                        <line x1="8.5" y1="18" x2="7.3" y2="21.2"/>
+                        <line x1="12.5" y1="18" x2="11.3" y2="21.2"/>
+                        <line x1="16.5" y1="18" x2="15.3" y2="21.2"/>
+                      </g>
+                    </svg>
+                    <span>8°C</span>
+                  </div>
+                </div>
+
+                <div class="rn-wc-bot">
+                  <span>Yer Yer Sağanak • Rüzgar 4 km/s</span>
+                  <span class="rn-wc-city">İSTANBUL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATE 2: TOP DROP-DOWN NEW SONG CARD -->
+          <div class="n-pane rn-capsule" data-pane="song">
+            <canvas id="songCapSpecCanvas" class="rn-media-spec" width="450" height="88"></canvas>
+            <div class="rn-cap-art" style="position:relative;z-index:2">
+              <svg class="v-ico" style="width:23px;height:23px" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <div style="flex:1;min-width:0;position:relative;z-index:2">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-family:var(--site-mono);font-size:9.5px;font-weight:800;letter-spacing:0.1em;color:#34d399">♪ YENİ ŞARKI • SPOTIFY</span>
+                <div class="rn-eq-mini"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div style="font-family:var(--notch-display);font-size:13.5px;font-weight:700;margin-top:2px">PRAYERS WILD ROSES REMIX</div>
+              <div style="font-size:11.2px;color:#b8c1d8">PRAYERS SD</div>
+            </div>
+          </div>
+
+          <!-- STATE 3: AIRPODS BLUETOOTH CAPSULE -->
+          <div class="n-pane rn-capsule" data-pane="bt">
+            <div class="rn-cap-art" style="background:rgba(56,189,248,0.22);color:#7dd3fc">
+              <svg class="v-ico" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-family:var(--site-mono);font-size:9.4px;font-weight:800;letter-spacing:0.1em;color:#38bdf8">BLUETOOTH • BAĞLANDI</span>
+                <span style="font-family:var(--site-mono);font-size:9.8px;font-weight:800;color:#a7f3d0;background:rgba(16,185,129,0.2);padding:1.5px 8px;border-radius:99px">Pil %94</span>
+              </div>
+              <div style="font-family:var(--notch-display);font-size:13.5px;font-weight:700;margin-top:2px">Kablosuz Kulaklık Pro</div>
+              <div style="font-size:11.2px;color:#b8c1d8">Kablosuz Ses Cihazı kullanıma hazır</div>
+            </div>
+          </div>
+
+          <!-- STATE 4: ZERO-FLASH WINDOWS NOTIFICATION -->
+          <div class="n-pane rn-capsule" data-pane="notif">
+            <div class="rn-cap-art" style="background:rgba(139,92,246,0.24);color:#c4b5fd">
+              <svg class="v-ico" style="width:21px;height:21px" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between">
+                <span style="font-family:var(--site-mono);font-size:9.4px;font-weight:800;letter-spacing:0.1em;color:#c4b5fd">WHATSAPP DESKTOP</span>
+                <span style="font-family:var(--site-mono);font-size:9.4px;color:#98a0b8">Şimdi</span>
+              </div>
+              <div style="font-family:var(--notch-display);font-size:13.5px;font-weight:700;margin-top:2px">Yeni Mesaj Bildirimi</div>
+              <div style="font-size:11.2px;color:#b8c1d8">Tıklayınca çentik açılmaz, doğrudan ilgili pencere öne gelir.</div>
+            </div>
+          </div>
+
+          <!-- STATE 5: SCULPTED CALENDAR ALARM -->
+          <div class="n-pane rn-capsule" data-pane="alarm" style="padding:16px 20px;gap:16px">
+            <div class="rn-cap-art" style="width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,rgba(251,191,36,0.25),rgba(139,92,246,0.28));color:#fde68a">
+              <svg class="v-ico" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-family:var(--site-mono);font-size:9.5px;font-weight:800;letter-spacing:0.11em;color:#fde68a">● TAKVİM UYARISI • 30 ARALIK • 21:00</div>
+              <div style="font-family:var(--notch-display);font-size:17.5px;font-weight:800;margin:3px 0">Proje Sunumu &amp; Toplantı Hatırlatıcısı</div>
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <span class="rn-pill-badge" style="font-size:10.5px">+5 dk</span>
+                <span class="rn-pill-badge" style="font-size:10.5px">10 dk Ertele</span>
+                <span class="rn-pill-badge" style="margin-left:auto;font-size:10.8px;background:linear-gradient(135deg,#10b981,#f59e0b);border:none">Tamam</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATE 6: COMPACT IDLE PILL -->
+          <div class="n-pane rn-idle" data-pane="idle">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="rn-idle-dot"></span>
+              <span id="rnCompactDate" style="font-family:var(--notch-display);font-size:12px;font-weight:700">30 Aralık 2026 • Çarş</span>
+              <span class="rn-pill-badge" style="font-size:11px;padding:2px 7px">
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none"><path d="M17.4 15.8H8a4.6 4.6 0 0 1-.6-9.15A5.6 5.6 0 0 1 18.3 8.8a3.6 3.6 0 0 1-.9 7Z" fill="#cbd5e1"/><line x1="9" y1="18" x2="8" y2="21" stroke="#38bdf8" stroke-width="2"/><line x1="14" y1="18" x2="13" y2="21" stroke="#38bdf8" stroke-width="2"/></svg>
+                8°
+              </span>
+            </div>
+            <span class="rn-pill-badge"><span id="rnCompactHM">20:28</span><span id="rnCompactSec" style="color:var(--accent)">:34</span></span>
+          </div>
+
+        </div>
+
+        <div class="stage-caption">Birebir Gerçek Uygulama Arayüzü • Üstteki Mod Butonlarından veya Kabuk Seçiciden Canlı Test Edin</div>
+      </div>
+
+      <!-- Skin Switcher -->
+      <div class="skin-strip">
+        <span>GÖRÜNÜM KABUĞU:</span>
+        <button class="skin-btn active" data-skinbtn="obsidian">Obsidyen</button>
+        <button class="skin-btn" data-skinbtn="glass">Buzlu Cam</button>
+        <button class="skin-btn" data-skinbtn="rgb">RGB Oyuncu</button>
+        <button class="skin-btn" data-skinbtn="oled">Saf OLED</button>
+        <button class="skin-btn" data-skinbtn="matrix">Siber Matrix</button>
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section class="section container" id="ozellikler">
+      <div class="sec-head">
+        <h2>Tek Çentikte 20+ Yerleşik <em>Masaüstü Gücü</em></h2>
+        <p>Her bir özelliği bağımsız <b>Ayarlar Merkezi</b> penceresinden tek tıkla açıp kapatabilir, kendi iş akışınıza göre şekillendirebilirsiniz.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <h3>WASAPI FFT Spektrum &amp; Medya</h3>
+          <p>Spotify, YouTube, Chrome ve tüm müzik oynatıcılarla otomatik çalışır. Medya kartının arkasında 60 FPS gerçek frekans spektrumu ve canlı karaoke sözler sunar.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <h3>Sıfır Parlamalı Bildirim Merkezi</h3>
+          <p>Sağ alt Windows bildirim balonlarını DWM katmanında sıfır parlamayla gizleyip üst çentiğe taşır. Tıkladığınızda doğrudan ilgili pencere öne gelir.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+          <h3>AirPods Tarzı Bluetooth Kapsülü</h3>
+          <p>Kablosuz kulaklık, hoparlör veya oyun kolu bağlandığında pil yüzdesiyle birlikte üstten animasyonlu bağlantı kapsülü iner ve cihazları yönetir.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico fill-ico" viewBox="0 0 24 24"><path d="M12 2C12.7 7.3 16.7 11.3 22 12C16.7 12.7 12.7 16.7 12 22C11.3 16.7 7.3 12.7 2 12C7.3 11.3 11.3 7.3 12 2Z"/></svg></div>
+          <h3>Çift Modlu Google Gemini AI</h3>
+          <p><code>Alt + G</code> ile ister Google hesabınızla resmi Gemini sohbetini açın, ister API modunda ekran görüntünüzü ve panonuzu yapay zekaya analiz ettirin.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg></div>
+          <h3>Yüzen Masaüstü Not &amp; Görsel (PiP)</h3>
+          <p>Notlarınızı, IBAN/şablonlarınızı veya referans görsellerinizi (fare tekerleğiyle Zoom ve saydamlık ayarlı) her şeyin üstünde duran cam kart olarak sabitleyin.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg></div>
+          <h3>Wi-Fi Telefon Dosya Aktarımı</h3>
+          <p>Kablo veya bulut hesabı olmadan, yalnızca QR kod okutarak telefonunuzdan bilgisayara fotoğraf gönderin veya bilgisayardan telefona dosya indirin.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>
+          <h3>Türkçe Sesli Dikte &amp; .WAV Kayıt</h3>
+          <p>Mikrofonunuzu otomatik algılar; konuşmanızı aynı anda hem yüksek kaliteli <code>.wav</code> ses kaydına hem de kopyalanabilir Türkçe metne dönüştürür.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <h3>AES-256 PIN Korumalı Gizli Kasa</h3>
+          <p>Özel şifre ve notlarınızı Windows DPAPI + AES-256 ile şifreler; çentik kapandığında otomatik kilitlenir. Sık kullanılan metinler için tek tık şablonlar içerir.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico"><svg class="v-ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+          <h3>Ekran Video Kaydı, OCR &amp; Stüdyo</h3>
+          <p>Tek tıkla <code>.webm</code> ekran videosu kaydı, ekrandan yazı kopyalama (OCR), yağmur/şömine odak ses mikseri, görsel dönüştürücü ve bağımsız Ayarlar penceresi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hotkeys & Quick Installation -->
+    <section class="section container" id="kisayollar">
+      <div class="dual-grid">
+        <div class="panel-box">
+          <h3>Özelleştirilebilir Global Kısayollar</h3>
+          <table class="hk-table">
+            <tr><td>Hızlı Windows Uygulama &amp; Dosya Arama</td><td><kbd>Alt + Space</kbd></td></tr>
+            <tr><td>Google Gemini Yapay Zeka Penceresi</td><td><kbd>Alt + G</kbd></td></tr>
+            <tr><td>Aktif Pencereyi Her Zaman Üstte Tut</td><td><kbd>Ctrl + Alt + T</kbd></td></tr>
+            <tr><td>Ekrandan Yazı Kopyala (Canlı OCR)</td><td><kbd>Ctrl + Alt + O</kbd></td></tr>
+            <tr><td>Ekran Video Kaydı Başlat / Durdur</td><td><kbd>Ctrl + Alt + R</kbd></td></tr>
+            <tr><td>Masaüstüne Yüzen Yapışkan Not Bırak</td><td><kbd>Ctrl + Alt + N</kbd></td></tr>
+            <tr><td>Şifreli Gizli Kasa &amp; Şablonları Aç</td><td><kbd>Ctrl + Alt + K</kbd></td></tr>
+          </table>
+        </div>
+
+        <div class="panel-box" id="kurulum">
+          <h3>Hızlı Kurulum (30 Saniye)</h3>
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">01</div>
+              <div>
+                <h4>Paketi İndirin ve Klasöre Çıkartın</h4>
+                <p>Üstteki <b>Windows İçin Ücretsiz İndir</b> butonuyla <code>Centik-win-x64.zip</code> arşivini indirip istediğiniz bir klasöre çıkartın.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">02</div>
+              <div>
+                <h4>Centik.exe'yi Çalıştırın</h4>
+                <p>Windows 11'de yerleşik gelen WebView2 ve <a href="https://dotnet.microsoft.com/download/dotnet/9.0" target="_blank" rel="noopener" style="color:#6ee7b7;text-decoration:underline">.NET 9 Desktop Runtime</a> ile anında ekranınızın üst ortasında belirecektir.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">03</div>
+              <div>
+                <h4>Ayarlar Penceresinden Özelleştirin</h4>
+                <p>Sağ üstteki <b>Ayarlar</b> ikonuna tıklayarak ayrı özelleştirme penceresini açın; görünüm kabuğunu, konumu ve kısayolları dilediğiniz gibi yönetin.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div>
+        <strong style="color:#fff">Çentik — Windows Dynamic Island</strong> • Açık Kaynak (MIT) • <a href="https://www.techyazilim.com" style="color:#6ee7b7">TechYazılım</a> tarafından geliştirilmiştir.
+      </div>
+      <div class="foot-links">
+        <a href="https://www.techyazilim.com">TechYazılım Kurumsal</a>
+        <a href="https://github.com/cyberhope/centik-dynamic-island" target="_blank" rel="noopener">GitHub Deposu</a>
+        <a href="https://github.com/cyberhope/centik-dynamic-island/releases" target="_blank" rel="noopener">Tüm Sürümler</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const DAYS_SHORT = ["Paz", "Pzt", "Sal", "Çarş", "Perş", "Cum", "Cmt"];
+      const DAYS_LONG = ["PAZAR", "PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA", "CUMARTESİ"];
+
+      function updateClocks() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        document.getElementById("rnBigHM").textContent = `${hh}:${mm}`;
+        document.getElementById("rnBigSec").textContent = `:${ss}`;
+        document.getElementById("rnCompactHM").textContent = `${hh}:${mm}`;
+        document.getElementById("rnCompactSec").textContent = `:${ss}`;
+        document.getElementById("rnFullDate").textContent = `${d.getDate()} ${MONTHS[d.getMonth()].toUpperCase()} • ${DAYS_LONG[d.getDay()]}`;
+        document.getElementById("rnCompactDate").textContent = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} • ${DAYS_SHORT[d.getDay()]}`;
+      }
+      updateClocks();
+      setInterval(updateClocks, 1000);
+
+      // State Switcher
+      const STATES = ["expanded", "song", "bt", "notif", "alarm", "idle"];
+      const notch = document.getElementById("realNotch");
+      let activeState = "expanded";
+
+      function setNotchState(st) {
+        activeState = st;
+        STATES.forEach((s) => notch.classList.toggle(`state-${s}`, s === st));
+        document.querySelectorAll(".n-pane").forEach((p) => p.classList.toggle("active", p.dataset.pane === st));
+        document.querySelectorAll(".demo-tab").forEach((b) => b.classList.toggle("active", b.dataset.state === st));
+      }
+
+      document.querySelectorAll(".demo-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setNotchState(btn.dataset.state));
+      });
+
+      // Skin Switcher
+      document.querySelectorAll("[data-skinbtn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          notch.dataset.skin = btn.dataset.skinbtn;
+          document.querySelectorAll("[data-skinbtn]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Live Network Sparkline inside Network Tile
+      const sparkVals = Array.from({ length: 24 }, (_, i) => 0.25 + 0.35 * Math.sin(i * 0.5));
+      setInterval(() => {
+        sparkVals.shift();
+        sparkVals.push(0.2 + Math.random() * 0.65);
+        const step = 120 / (sparkVals.length - 1);
+        const pts = sparkVals.map((v, idx) => `${idx === 0 ? "M" : "L"}${(idx * step).toFixed(1)},${(20 - v * 15).toFixed(1)}`).join(" ");
+        document.getElementById("liveSparkLine").setAttribute("d", pts);
+        document.getElementById("liveSparkArea").setAttribute("d", `${pts} L120,22 L0,22 Z`);
+      }, 900);
+
+      // Authentic 32-Band Spectrum strictly inside Media Card (and New Song Card)
+      const c1 = document.getElementById("cardSpectrumCanvas");
+      const c2 = document.getElementById("songCapSpecCanvas");
+      const BARS = 32;
+      const bars = new Float32Array(BARS);
+
+      function renderMediaCardSpectrum(canvas, now) {
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const padX = 10;
+        const gap = 4;
+        const barW = (w - padX * 2 - gap * (BARS - 1)) / BARS;
+        const maxH = h * 0.78;
+
+        const grad = ctx.createLinearGradient(0, h - maxH, 0, h);
+        grad.addColorStop(0, "rgba(16, 185, 129, 0.92)");
+        grad.addColorStop(0.55, "rgba(16, 185, 129, 0.45)");
+        grad.addColorStop(1, "rgba(16, 185, 129, 0.06)");
+
+        const t = now * 0.0045;
+        ctx.beginPath();
+        ctx.moveTo(padX, h);
+        for (let i = 0; i < BARS; i++) {
+          const target = 0.14 + 0.78 * Math.abs(Math.sin(t * 1.15 + i * 0.36) * Math.cos(t * 0.85 - i * 0.2));
+          bars[i] += (target - bars[i]) * 0.18;
+          const bx = padX + i * (barW + gap) + barW * 0.5;
+          const by = h - Math.max(2, bars[i] * maxH);
+          ctx.lineTo(bx, by);
+        }
+        ctx.lineTo(w - padX, h);
+        ctx.closePath();
+        const waveG = ctx.createLinearGradient(0, h - maxH, 0, h);
+        waveG.addColorStop(0, "rgba(16, 185, 129, 0.22)");
+        waveG.addColorStop(1, "rgba(16, 185, 129, 0)");
+        ctx.fillStyle = waveG;
+        ctx.fill();
+
+        ctx.fillStyle = grad;
+        for (let i = 0; i < BARS; i++) {
+          const bh = Math.max(3, bars[i] * maxH);
+          const bx = padX + i * (barW + gap);
+          ctx.beginPath();
+          ctx.roundRect(bx, h - bh, barW, bh + 2, [4, 4, 0, 0]);
+          ctx.fill();
+        }
+      }
+
+      function animLoop(now) {
+        if (activeState === "expanded") renderMediaCardSpectrum(c1, now);
+        else if (activeState === "song") renderMediaCardSpectrum(c2, now);
+        requestAnimationFrame(animLoop);
+      }
+      requestAnimationFrame(animLoop);
+
+      // Sync latest GitHub Release tag if newer than v1.0.0
+      fetch("https://api.github.com/repos/cyberhope/centik-dynamic-island/releases/latest")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((rel) => {
+          if (!rel) return;
+          const tag = rel.tag_name || "v1.0.0";
+          const zipAsset = (rel.assets || []).find((a) => a.name && a.name.endsWith(".zip"));
+          if (zipAsset?.browser_download_url) {
+            document.getElementById("verLabel").textContent = `(${tag})`;
+            document.getElementById("navDownloadBtn").textContent = `İndir (${tag})`;
+            if (tag !== "v1.0.0") {
+              document.getElementById("heroDownloadBtn").href = zipAsset.browser_download_url;
+              document.getElementById("navDownloadBtn").href = zipAsset.browser_download_url;
+            }
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

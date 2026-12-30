@@ -18,6 +18,8 @@ WebView2Data/
 GeminiProfile/
 SettingsProfile/
 
-## Packaged Archives (Uploaded via GitHub Releases)
+## Packaged Archives (Uploaded via GitHub Releases / FTP)
 *.zip
 *.7z
+website/centik/*.zip
+

@@ -19,7 +19,6 @@ public class WindowsNotificationService : IDisposable
 {
     private const uint EVENT_OBJECT_CREATE = 0x8000;
     private const uint EVENT_OBJECT_SHOW = 0x8002;
-    private const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B;
     private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
 
     private const int GWL_EXSTYLE = -20;
@@ -107,7 +106,6 @@ public class WindowsNotificationService : IDisposable
 
     private readonly WinEventDelegate _winEventCallback;
     private IntPtr _hookCreateShow;
-    private IntPtr _hookLocation;
 
     private UserNotificationListener? _listener;
     private bool _accessAllowed;
@@ -179,17 +177,6 @@ public class WindowsNotificationService : IDisposable
                     0,
                     WINEVENT_OUTOFCONTEXT);
             }
-            if (_hookLocation == IntPtr.Zero)
-            {
-                _hookLocation = SetWinEventHook(
-                    EVENT_OBJECT_LOCATIONCHANGE,
-                    EVENT_OBJECT_LOCATIONCHANGE,
-                    IntPtr.Zero,
-                    _winEventCallback,
-                    0,
-                    0,
-                    WINEVENT_OUTOFCONTEXT);
-            }
             CloakAllShellToastWindows();
         }
         else
@@ -206,11 +193,6 @@ public class WindowsNotificationService : IDisposable
             UnhookWinEvent(_hookCreateShow);
             _hookCreateShow = IntPtr.Zero;
         }
-        if (_hookLocation != IntPtr.Zero)
-        {
-            UnhookWinEvent(_hookLocation);
-            _hookLocation = IntPtr.Zero;
-        }
     }
 
     private void OnWinEventProc(
@@ -222,7 +204,8 @@ public class WindowsNotificationService : IDisposable
         uint dwEventThread,
         uint dwmsEventTime)
     {
-        if (idObject != 0 || hwnd == IntPtr.Zero || !_enabled || !_suppressBottomRightPopups)
+        if ((eventType != EVENT_OBJECT_CREATE && eventType != EVENT_OBJECT_SHOW) ||
+            idObject != 0 || hwnd == IntPtr.Zero || !_enabled || !_suppressBottomRightPopups)
             return;
 
         if (IsShellToastBannerWindow(hwnd))

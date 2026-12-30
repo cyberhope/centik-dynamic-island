@@ -6,13 +6,14 @@
 
 *An open-source, fluid Dynamic Island & desktop productivity command center for Windows 11 — featuring real-time WASAPI FFT audio spectrum, zero-flash Windows notification interception, AirPods-style Bluetooth capsules, Gemini AI, floating PiP sticky notes/images, and 20+ modular tools.*
 
+[![WebSite](https://img.shields.io/badge/Website-centik.techyazilim.com-14B8A6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://centik.techyazilim.com)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=for-the-badge&logo=windows)](https://github.com/cyberhope/centik-dynamic-island)
 [![Build](https://img.shields.io/github/actions/workflow/status/cyberhope/centik-dynamic-island/build.yml?style=for-the-badge&label=Build)](https://github.com/cyberhope/centik-dynamic-island/actions)
 [![.NET](https://img.shields.io/badge/.NET-9.0%20WPF%20%2B%20WinRT-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
 [![WebView2](https://img.shields.io/badge/UI-WebView2%20Glassmorphism-8B5CF6?style=for-the-badge)](https://developer.microsoft.com/microsoft-edge/webview2/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
 
-[**🇹🇷 Türkçe**](#-özellikler-tr) · [**🇬🇧 English**](#-features-en) · [**⌨️ Kısayollar / Shortcuts**](#️-varsayılan-klavye-kısayolları--default-hotkeys) · [**🚀 Kurulum / Installation**](#-kurulum--installation)
+[**🌐 centik.techyazilim.com**](https://centik.techyazilim.com) · [**🇹🇷 Türkçe**](#-özellikler-tr) · [**🇬🇧 English**](#-features-en) · [**⌨️ Kısayollar / Shortcuts**](#️-varsayılan-klavye-kısayolları--default-hotkeys) · [**🚀 Kurulum / Installation**](#-kurulum--installation)
 
 </div>
 

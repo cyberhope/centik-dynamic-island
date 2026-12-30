@@ -61,30 +61,8 @@ public class SystemMaintenanceService
         {
         }
 
-        string localIp = "-";
-        string netType = "Çevrimdışı";
-        try
-        {
-            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (ni.OperationalStatus != OperationalStatus.Up) continue;
-                if (ni.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
-
-                var ipProps = ni.GetIPProperties();
-                var ipv4 = ipProps.UnicastAddresses
-                    .FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a.Address));
-
-                if (ipv4 != null)
-                {
-                    localIp = ipv4.Address.ToString();
-                    netType = ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ? "Wi-Fi" : "Ethernet";
-                    break;
-                }
-            }
-        }
-        catch
-        {
-        }
+        var (localIp, detectedType) = LocalShareServer.GetBestLanInterfaceInfo();
+        string netType = localIp == "127.0.0.1" ? "Çevrimdışı" : detectedType;
 
         return new NetDiagDto
         {

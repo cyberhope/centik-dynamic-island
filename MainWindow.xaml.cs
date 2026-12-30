@@ -91,7 +91,9 @@ public partial class MainWindow : Window
     private readonly ScreenTimeService _screenTimeService;
     private readonly LocalShareServer _shareServer;
     private readonly BluetoothService _bluetoothService;
+    private readonly WidgetDataService _widgetDataService;
     private readonly List<FloatingPipWindow> _pipWindows = new();
+    private string _pendingSettingsSection = "";
     private int _highLoadStreak;
     private DateTime _lastHighLoadAlertUtc = DateTime.MinValue;
     private string _lastAutoNightTriggeredDate = "";
@@ -129,8 +131,10 @@ public partial class MainWindow : Window
         _screenTimeService = new ScreenTimeService();
         _shareServer = new LocalShareServer();
         _bluetoothService = new BluetoothService();
+        _widgetDataService = new WidgetDataService();
 
         EnsureDefaultHotkeys();
+        EnsureWidgetDefaults();
 
         _bluetoothService.DeviceConnectionChanged += (dev, connected) =>
         {
@@ -275,6 +279,42 @@ public partial class MainWindow : Window
         }
 
         _configService.Config.Settings.Hotkeys = list;
+        if (changed) _configService.Save();
+    }
+
+    private static readonly string[] AllWidgetIds =
+    {
+        "control", "market", "forecast", "quickai", "agenda", "news", "sports", "wellness"
+    };
+
+    private void EnsureWidgetDefaults()
+    {
+        var s = _configService.Config.Settings;
+        s.WidgetOrder ??= new List<string>();
+        bool changed = false;
+
+        foreach (string wid in AllWidgetIds)
+        {
+            if (!s.WidgetOrder.Contains(wid))
+            {
+                s.WidgetOrder.Add(wid);
+                changed = true;
+            }
+        }
+        s.WidgetOrder.RemoveAll(w => !AllWidgetIds.Contains(w));
+
+        if (string.IsNullOrWhiteSpace(s.WidgetNewsCategory)) { s.WidgetNewsCategory = "tech"; changed = true; }
+        if (string.IsNullOrWhiteSpace(s.WidgetSportsTeam)) { s.WidgetSportsTeam = "Tümü"; changed = true; }
+        if (s.WidgetWaterGoal <= 0) { s.WidgetWaterGoal = 8; changed = true; }
+
+        string todayIso = DateTime.Today.ToString("yyyy-MM-dd");
+        if (_configService.Config.WaterDateIso != todayIso)
+        {
+            _configService.Config.WaterDateIso = todayIso;
+            _configService.Config.WaterCountToday = 0;
+            changed = true;
+        }
+
         if (changed) _configService.Save();
     }
 
@@ -872,6 +912,14 @@ public partial class MainWindow : Window
                     _wv2BackingHwnd = NativeMethods.MakeWebViewCompositionBackingClickThrough(_wv2BrowserPid, "Çentik");
                     SendInitialState();
                     OnTelemetryTick(this, EventArgs.Empty);
+                    if (_configService.Config.Settings.AutoWeatherLocation)
+                    {
+                        _ = AutoDetectAndSaveWeatherLocationAsync(silent: true);
+                    }
+                    break;
+
+                case "autoDetectWeatherLocation":
+                    await AutoDetectAndSaveWeatherLocationAsync(silent: false);
                     break;
 
                 case "updateBounds":
@@ -1833,11 +1881,73 @@ public partial class MainWindow : Window
                     break;
                 }
 
+                // --- MODULAR IN-NOTCH WIDGETS ---
+                case "fetchWidgetNews":
+                {
+                    string cat = root.TryGetProperty("category", out var cEl) ? (cEl.GetString() ?? "tech") : _configService.Config.Settings.WidgetNewsCategory;
+                    var items = await _widgetDataService.FetchNewsAsync(cat);
+                    SendToWeb("widgetNewsData", new { category = cat, items });
+                    break;
+                }
+
+                case "fetchWidgetSports":
+                {
+                    string team = root.TryGetProperty("team", out var tEl) ? (tEl.GetString() ?? "Tümü") : _configService.Config.Settings.WidgetSportsTeam;
+                    var matches = await _widgetDataService.FetchSportsMatchesAsync(team);
+                    SendToWeb("widgetSportsData", new { team, matches });
+                    break;
+                }
+
+                case "widgetQuickTranslate":
+                {
+                    string txt = root.TryGetProperty("text", out var txEl) ? (txEl.GetString() ?? "") : "";
+                    var (ok, resTxt, meta) = await _widgetDataService.QuickTranslateAsync(txt);
+                    SendToWeb("widgetQuickAiResult", new { ok, text = resTxt, meta });
+                    break;
+                }
+
+                case "widgetQuickAiAsk":
+                {
+                    string prompt = root.TryGetProperty("text", out var pEl) ? (pEl.GetString() ?? "").Trim() : "";
+                    if (string.IsNullOrWhiteSpace(prompt)) break;
+
+                    string apiKey = _configService.Config.Settings.GeminiApiKey;
+                    if (!string.IsNullOrWhiteSpace(apiKey))
+                    {
+                        string concisePrompt = $"Kısa ve öz Türkçe yanıtla (en fazla 2 cümle): {prompt}";
+                        var (ok, reply) = await _geminiApiService.SendChatAsync(apiKey, _configService.Config.Settings.GeminiModel, concisePrompt);
+                        SendToWeb("widgetQuickAiResult", new { ok, text = reply, meta = "Gemini AI" });
+                    }
+                    else
+                    {
+                        // If no API key is configured, auto-translate if short or route seamlessly to logged-in Google Gemini Web tab!
+                        _lastClipboardText = prompt;
+                        try { System.Windows.Clipboard.SetText(prompt); } catch { }
+                        _activeWebTab = "gemini";
+                        SendToWeb("switchTab", new { tab = "gemini" });
+                        SendToWeb("toast", new { message = "✨ Sorunuz panoya kopyalandı — Gemini sekmesine yapıştırabilirsiniz" });
+                    }
+                    break;
+                }
+
+                case "updateWaterCount":
+                {
+                    int cnt = Math.Clamp(root.GetProperty("count").GetInt32(), 0, 30);
+                    _configService.Config.WaterCountToday = cnt;
+                    _configService.Config.WaterDateIso = DateTime.Today.ToString("yyyy-MM-dd");
+                    _configService.Save();
+                    SendToWeb("waterUpdated", new { count = cnt });
+                    break;
+                }
+
                 // --- SETTINGS & STANDALONE SETTINGS WINDOW ---
                 case "openSettingsWindow":
+                {
+                    string sec = root.TryGetProperty("section", out var sectionEl) ? (sectionEl.GetString() ?? "") : "";
                     if (!_isPinned) CollapseNotch();
-                    await OpenSettingsWindowAsync();
+                    await OpenSettingsWindowAsync(sec);
                     break;
+                }
 
                 case "setHorizontalOffset":
                 {
@@ -1888,10 +1998,14 @@ public partial class MainWindow : Window
         if (updated.Hotkeys == null || updated.Hotkeys.Count == 0)
             updated.Hotkeys = _configService.Config.Settings.Hotkeys;
 
+        if (updated.WidgetOrder == null || updated.WidgetOrder.Count == 0)
+            updated.WidgetOrder = _configService.Config.Settings.WidgetOrder;
+
         bool autoChanged = updated.AutoStart != _configService.Config.Settings.AutoStart;
         bool monChanged = updated.MonitorIndex != _configService.Config.Settings.MonitorIndex;
 
         _configService.Config.Settings = updated;
+        EnsureWidgetDefaults();
         SyncNotifServiceSettings();
         if (autoChanged) _configService.SetAutoStart(updated.AutoStart);
         else _configService.Save();
@@ -1902,14 +2016,50 @@ public partial class MainWindow : Window
         _settingsWindow?.SendToWeb("settingsUpdated", _configService.Config.Settings);
     }
 
-    private async Task OpenSettingsWindowAsync()
+    private async Task AutoDetectAndSaveWeatherLocationAsync(bool silent)
     {
+        var (ok, city, lat, lon, source) = await _widgetDataService.DetectCurrentWeatherLocationAsync();
+        if (ok && !string.IsNullOrWhiteSpace(city))
+        {
+            _configService.Config.Settings.WeatherCity = city;
+            _configService.Config.Settings.WeatherLat = lat;
+            _configService.Config.Settings.WeatherLon = lon;
+            _configService.Save();
+
+            SendToWeb("settingsUpdated", _configService.Config.Settings);
+            _settingsWindow?.SendToWeb("settingsUpdated", _configService.Config.Settings);
+
+            if (!silent)
+            {
+                string msg = $"📍 Konum güncellendi: {city} ({source})";
+                SendToWeb("toast", new { message = msg });
+                _settingsWindow?.SendToWeb("weatherAutoDetected", new { ok = true, city, lat, lon, source, message = msg });
+            }
+        }
+        else if (!silent)
+        {
+            const string err = "Otomatik konum alınamadı — internet veya konum servisini kontrol edin";
+            SendToWeb("toast", new { message = err });
+            _settingsWindow?.SendToWeb("weatherAutoDetected", new { ok = false, message = err });
+        }
+    }
+
+    private async Task OpenSettingsWindowAsync(string? section = null)
+    {
+        if (!string.IsNullOrWhiteSpace(section))
+            _pendingSettingsSection = section;
+
         if (_settingsWindow == null)
         {
             _settingsWindow = new SettingsWindow();
             _settingsWindow.WebMessageJsonReceived += OnSettingsWindowWebMessage;
         }
         await _settingsWindow.ShowAndActivateAsync();
+
+        if (!string.IsNullOrWhiteSpace(_pendingSettingsSection))
+        {
+            _settingsWindow.SendToWeb("openSection", new { section = _pendingSettingsSection });
+        }
     }
 
     private void OnSettingsWindowWebMessage(string json)
@@ -1923,13 +2073,19 @@ public partial class MainWindow : Window
             switch (cmd)
             {
                 case "settingsWinReady":
+                {
                     EnsureDefaultHotkeys();
+                    EnsureWidgetDefaults();
+                    string initSec = _pendingSettingsSection;
+                    _pendingSettingsSection = "";
                     _settingsWindow?.SendToWeb("initSettings", new
                     {
                         settings = _configService.Config.Settings,
-                        monitors = GetMonitorsDtoList()
+                        monitors = GetMonitorsDtoList(),
+                        initialSection = initSec
                     });
                     break;
+                }
 
                 case "setHorizontalOffset":
                 {
@@ -2001,6 +2157,10 @@ public partial class MainWindow : Window
                 case "quitApp":
                     Dispatcher.Invoke(Close);
                     break;
+
+                case "autoDetectWeatherLocation":
+                    _ = AutoDetectAndSaveWeatherLocationAsync(silent: false);
+                    break;
             }
         }
         catch
@@ -2010,6 +2170,7 @@ public partial class MainWindow : Window
 
     private void SendInitialState()
     {
+        EnsureWidgetDefaults();
         var monitors = GetMonitorsDtoList();
 
         var mic = _voiceNoteService.GetMicrophoneStatus();

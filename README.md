@@ -38,6 +38,18 @@
 - **Google Hesaplı Resmi Gemini & API Asistanı (`Alt + G`):** İster doğrudan Google hesabınızla resmi Gemini web arayüzünü kullanın, ister API modunda tek tıkla ekran görüntünüzü veya panodaki metni analiz ettirin. Alt/köşe tutamacından serbestçe boyutlandırılabilir.
 - **Anlık Windows Arama & Hesap Makinesi (`Alt + Space`):** Uygulamaları, sistem araçlarını ve dosyalarınızı Türkçe karakter duyarsız indeksle anında arayın veya matematik işlemi yazıp sonucu kopyalayın.
 
+### 🧩 Seçilebilir İkili Bento Widget'lar & Otomatik Konumlu Hava Durumu (v1.1)
+- **8 Modüler Çentik İçi Bento Widget:** İlk kurulumda sade görünüm için kapalı gelir; **Ayarlar → Çentik Widget'ları** sekmesinden dilediklerinizi açıp `↑ / ↓` oklarıyla sıralayabilirsiniz. Açtığınız widget'lar üstteki müzik kartını hiç daraltmadan yan yana **ikili Bento kartları** halinde yerleşir:
+  1. **Kontrol Merkezi:** Wi-Fi, Bluetooth, Kafein, Ekran Kırpma, Yazı OCR ve RAM Boost donanım matrisi.
+  2. **Canlı Piyasa & Portföy:** USD, EUR, Gram Altın, BTC 24s değişim yüzdesi ve 10 günlük gradyan dolgulu kur grafiği (*sparkline*).
+  3. **5 Günlük Hava & Yağış Tahmini:** Seçili şehrin 5 günlük yüksek/düşük sıcaklık ve yağış olasılığı sütunları.
+  4. **Çeviri & Tek Satır Asistan:** Sekme değiştirmeden otomatik **TR ↔ EN** çeviri ve tek satır Gemini soru-cevap kutusu.
+  5. **Günlük Ajanda & Hızlı Yapılacaklar:** Özel vektör onay kutulu görev listesi ve bugünkü yaklaşan alarmlar.
+  6. **Canlı Gündem (RSS):** Teknoloji, Genel Haber ve Geliştirici/Dev başlıkları.
+  7. **Canlı Maç Skoru & Fikstür:** Süper Lig, Şampiyonlar Ligi ve seçtiğiniz favori takımın canlı skor/maç takibi.
+  8. **Su & 20-20-20 Göz Sağlığı:** Günlük su barları (`+1 Bardak`) ve dairesel SVG halkalı göz molası sayacı.
+- **📍 Konuma Göre Otomatik Hava Durumu:** Windows Konum Servisi (`GPS / Wi-Fi`) ve çoklu `Ağ / IP Konumu` yedek katmanıyla bulunduğunuz şehri hem çentik içinden tek tıkla hem de otomatik takip moduyla günceller.
+
 ### 📌 Yüzen Masaüstü Notları / Görsel (PiP) & 15+ Üretkenlik Aracı
 - **Masaüstü Yüzen Mini Kartlar (PiP):** Notlarınızı, şablonlarınızı veya **Dosya Rafı**ndaki referans görselleri (fare tekerleğiyle `Zoom` ve şeffaflık ayarlı) her şeyin üstünde duran cam kartlar olarak masaüstüne bırakın.
 - **📲 Wi-Fi Telefon Dosya Gönder/Al (AirDrop):** Aynı Wi-Fi ağındaki telefonunuzla QR kod okutarak çift yönlü kablosuz dosya ve fotoğraf aktarın.
@@ -57,6 +69,8 @@
 - **Universal Media & Real-Time WASAPI Loopback FFT Spectrum:** Works seamlessly with Spotify, Apple Music, Chrome/Edge/YouTube, VLC, and all GSMTC sessions — complete with a 60 FPS multi-band background spectrum, synced karaoke lyrics, per-app volume mixer, and a drop-down "New Song" card.
 - **Zero-Flash Windows Notification Interceptor:** Cloaks Windows 11's bottom-right toast banner at the DWM compositor level (`0 ms` corner flash) and routes notifications exclusively through the top Dynamic Island. Clicking a notification activates or restores the target app window directly.
 - **AirPods-Style Bluetooth Device Capsule:** Live connection/disconnection animations with battery level badges for wireless headphones, speakers, gamepads, and peripherals.
+- **8 Selectable 2-Column In-Notch Bento Widgets (v1.1):** Off by default for a clean minimal footprint, individually toggleable & reorderable in **Settings → Notch Widgets** without ever compressing the top media card: *Quick Control Center, Live FX/Gold/BTC Portfolio Sparkline, 5-Day Weather & Rain Probability, Instant TR↔EN Neural Translate & 1-Line Gemini, Daily Agenda & Quick To-Do, Live Tech/News/Dev RSS Feed, Live Football Scoreboard & Favorite Team Tracker, and Hydration + 20-20-20 Eye-Rest Ring*.
+- **Auto-Location Weather Engine:** Hybrid Windows `Geolocator` (`GPS / Wi-Fi`) + multi-provider IP geolocation fallback with 1-click inline city detection and automatic travel tracking.
 - **Floating Desktop Sticky Notes & Reference Image PiP:** Pin translucent, resizable, zoomable always-on-top notes, snippets, or reference images anywhere on your screen.
 - **Dual-Mode Google Gemini AI (`Alt + G`), Instant Local Search (`Alt + Space`), Screen OCR (`Ctrl + Alt + O`), Screen Video Recorder (`.webm`), Bidirectional Wi-Fi Phone File Drop via QR, Speech-to-Text + `.wav` Voice Notes, Procedural WebAudio Ambient Sound Mixer, PIN-Encrypted AES-256/DPAPI Vault, Interactive Calendar Alarms, Daily Screen Time & Custom Global Hotkey Recorder.**
 

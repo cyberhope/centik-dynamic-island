@@ -30,6 +30,8 @@ public class LocalShareServer : IDisposable
             "Centik Paylasim");
     }
 
+    private const int PreferredPort = 45890;
+
     public string StartOrGetShareUrl(string? fileToShare = null)
     {
         if (!string.IsNullOrWhiteSpace(fileToShare) && File.Exists(fileToShare))
@@ -38,8 +40,16 @@ public class LocalShareServer : IDisposable
         if (_listener == null)
         {
             _cts = new CancellationTokenSource();
-            _listener = new TcpListener(IPAddress.Any, 0);
-            _listener.Start();
+            try
+            {
+                _listener = new TcpListener(IPAddress.Any, PreferredPort);
+                _listener.Start();
+            }
+            catch
+            {
+                _listener = new TcpListener(IPAddress.Any, 0);
+                _listener.Start();
+            }
             _port = ((IPEndPoint)_listener.LocalEndpoint).Port;
             _ = AcceptLoopAsync(_cts.Token);
         }
@@ -73,6 +83,7 @@ public class LocalShareServer : IDisposable
 
     private async Task HandleClientAsync(TcpClient client, CancellationToken ct)
     {
+        client.NoDelay = true;
         using (client)
         await using (var stream = client.GetStream())
         {
@@ -80,14 +91,14 @@ public class LocalShareServer : IDisposable
             {
                 // Read HTTP request headers up to \r\n\r\n
                 var headerBuf = new MemoryStream();
-                byte[] one = new byte[1];
+                byte[] chunk = new byte[1];
                 int matchState = 0;
                 while (headerBuf.Length < 16384)
                 {
-                    int r = await stream.ReadAsync(one.AsMemory(0, 1), ct);
+                    int r = await stream.ReadAsync(chunk.AsMemory(0, 1), ct);
                     if (r <= 0) return;
-                    headerBuf.WriteByte(one[0]);
-                    byte b = one[0];
+                    headerBuf.WriteByte(chunk[0]);
+                    byte b = chunk[0];
                     if ((matchState == 0 || matchState == 2) && b == '\r') matchState++;
                     else if ((matchState == 1 || matchState == 3) && b == '\n') matchState++;
                     else matchState = 0;
@@ -103,17 +114,25 @@ public class LocalShareServer : IDisposable
                 string method = reqParts[0].ToUpperInvariant();
                 string rawTarget = reqParts[1];
 
+                if (method == "OPTIONS")
+                {
+                    await WriteTextResponseAsync(stream, "204 No Content", "text/plain", "");
+                    return;
+                }
+
                 long contentLength = 0;
                 foreach (var ln in lines.Skip(1))
                 {
                     if (ln.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
                         _ = long.TryParse(ln["Content-Length:".Length..].Trim(), out contentLength);
+                    else if (contentLength <= 0 && ln.StartsWith("X-File-Size:", StringComparison.OrdinalIgnoreCase))
+                        _ = long.TryParse(ln["X-File-Size:".Length..].Trim(), out contentLength);
                 }
 
                 string basePrefix = $"/s/{_token}";
-                if (!rawTarget.StartsWith(basePrefix, StringComparison.Ordinal))
+                if (!rawTarget.StartsWith(basePrefix, StringComparison.OrdinalIgnoreCase))
                 {
-                    await WriteTextResponseAsync(stream, "403 Forbidden", "text/plain; charset=utf-8", "Yetkisiz erisim.");
+                    await WriteTextResponseAsync(stream, "404 Not Found", "text/plain; charset=utf-8", "Baglanti gecersiz veya suresi dolmus.");
                     return;
                 }
 
@@ -235,20 +254,47 @@ public class LocalShareServer : IDisposable
   </div>
   <div class='card'>
     <div><b>📱 Telefondan Bilgisayara Gönder</b></div>
-    <div class='sub'>Seçtiğiniz fotoğraf ve dosyalar doğrudan bilgisayar masaüstündeki <b>Centik Paylasim</b> klasörüne kaydedilir.</div>
+    <div class='sub'>Seçtiğiniz fotoğraf, video ve dosyalar doğrudan bilgisayar masaüstündeki <b>Centik Paylasim</b> klasörüne ve Dosya Rafı'na kaydedilir.</div>
     <label class='upload-lbl'>➕ Fotoğraf veya Dosya Seç<input id='f' type='file' multiple/></label>
+    <div id='pwrap' style='display:none;height:7px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden'><div id='pbar' style='height:100%;width:0%;background:#10b981;transition:width 0.12s'></div></div>
     <div id='st'></div>
   </div>
 <script>
+function sendOneFile(file, onPct){{
+  return new Promise((resolve, reject)=>{{
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/s/{_token}/upload?name=${{encodeURIComponent(file.name)}}`, true);
+    xhr.setRequestHeader('X-File-Size', String(file.size || 0));
+    xhr.upload.onprogress = (ev)=>{{ if(ev.lengthComputable && onPct) onPct(Math.round((ev.loaded/ev.total)*100)); }};
+    xhr.onload = ()=> (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('HTTP '+xhr.status));
+    xhr.onerror = ()=> reject(new Error('Ag hatasi'));
+    xhr.send(file);
+  }});
+}}
 document.getElementById('f').addEventListener('change', async (e)=>{{
   const files = Array.from(e.target.files||[]);
+  if(!files.length) return;
   const st = document.getElementById('st');
+  const pw = document.getElementById('pwrap');
+  const pb = document.getElementById('pbar');
+  pw.style.display = 'block';
+  let okCount = 0;
   for(let i=0;i<files.length;i++){{
     const file = files[i];
-    st.textContent = `Gönderiliyor (${{i+1}}/${{files.length}}): ${{file.name}}...`;
-    await fetch(`/s/{_token}/upload?name=${{encodeURIComponent(file.name)}}`, {{method:'POST', body:file}});
+    pb.style.width = '0%';
+    try {{
+      await sendOneFile(file, (pct)=>{{
+        pb.style.width = pct + '%';
+        st.textContent = `Gönderiliyor (${{i+1}}/${{files.length}}): ${{file.name}} (%${{pct}})`;
+      }});
+      okCount++;
+    }} catch(err) {{
+      st.textContent = `❌ Gönderilemedi: ${{file.name}}`;
+    }}
   }}
-  st.textContent = `✅ ${{files.length}} dosya bilgisayara gönderildi!`;
+  pb.style.width = '100%';
+  if(okCount > 0) st.textContent = `✅ ${{okCount}} dosya bilgisayara başarıyla gönderildi!`;
+  e.target.value = '';
 }});
 </script></body></html>";
     }
@@ -267,22 +313,90 @@ document.getElementById('f').addEventListener('change', async (e)=>{{
 
     public static string GetLocalLanIp()
     {
+        return GetBestLanInterfaceInfo().IpAddress;
+    }
+
+    public static (string IpAddress, string NetType) GetBestLanInterfaceInfo()
+    {
+        // 1) Ask Windows kernel routing table which local IPv4 reaches the default gateway (ignores Hyper-V vEthernet, WSL, Docker, VMware!)
+        string? routedIp = null;
         try
         {
-            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+            using var udp = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            udp.Connect("8.8.8.8", 65530);
+            if (udp.LocalEndPoint is IPEndPoint ep && !IPAddress.IsLoopback(ep.Address))
             {
-                if (ni.OperationalStatus != OperationalStatus.Up) continue;
-                if (ni.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
-                var ipv4 = ni.GetIPProperties().UnicastAddresses
-                    .FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a.Address));
-                if (ipv4 != null)
-                    return ipv4.Address.ToString();
+                string candidate = ep.Address.ToString();
+                if (!candidate.StartsWith("169.254.", StringComparison.Ordinal))
+                    routedIp = candidate;
             }
         }
         catch
         {
         }
-        return "127.0.0.1";
+
+        // 2) Score all active physical network interfaces (also works completely offline / on mobile hotspot!)
+        string bestIp = routedIp ?? "127.0.0.1";
+        string bestType = "Wi-Fi";
+        int bestScore = int.MinValue;
+
+        try
+        {
+            string[] virtualHints =
+            {
+                "vethernet", "hyper-v", "wsl", "virtual", "vmware", "vbox",
+                "virtualbox", "docker", "bluetooth", "tap-", "tun", "vpn",
+                "radmin", "hamachi", "tailscale", "zerotier", "loopback"
+            };
+
+            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != OperationalStatus.Up) continue;
+                if (ni.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
+
+                string label = $"{ni.Name} {ni.Description}".ToLowerInvariant();
+                bool isVirtual = virtualHints.Any(v => label.Contains(v, StringComparison.Ordinal));
+
+                var ipProps = ni.GetIPProperties();
+                bool hasIpv4Gateway = ipProps.GatewayAddresses.Any(g =>
+                    g.Address.AddressFamily == AddressFamily.InterNetwork &&
+                    !g.Address.Equals(IPAddress.Any));
+
+                foreach (var ua in ipProps.UnicastAddresses)
+                {
+                    if (ua.Address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ua.Address))
+                        continue;
+
+                    string ipStr = ua.Address.ToString();
+                    if (ipStr.StartsWith("169.254.", StringComparison.Ordinal))
+                        continue; // Skip link-local APIPA
+
+                    int score = 0;
+                    if (routedIp != null && ipStr == routedIp) score += 250;
+                    if (hasIpv4Gateway) score += 120;
+                    if (!isVirtual) score += 90;
+                    else score -= 140;
+
+                    if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) score += 45;
+                    else if (ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet) score += 30;
+
+                    if (ipStr.StartsWith("192.168.", StringComparison.Ordinal)) score += 30;
+                    else if (ipStr.StartsWith("10.", StringComparison.Ordinal)) score += 15;
+
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestIp = ipStr;
+                        bestType = ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ? "Wi-Fi" : "Ethernet";
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return (bestIp, bestType);
     }
 
     public void Dispose() => StopServer();

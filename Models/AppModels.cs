@@ -16,6 +16,8 @@ public class AppConfig
     public string VaultPinHash { get; set; } = "";
     public string VaultEncryptedData { get; set; } = "";
     public List<string> PickedColors { get; set; } = new();
+    public int WaterCountToday { get; set; } = 0;
+    public string WaterDateIso { get; set; } = "";
     public NotchSettings Settings { get; set; } = new();
 }
 
@@ -131,6 +133,7 @@ public class NotchSettings
     public string WeatherCity { get; set; } = "İstanbul";
     public double WeatherLat { get; set; } = 41.0082;
     public double WeatherLon { get; set; } = 28.9784;
+    public bool AutoWeatherLocation { get; set; } = false;
     public string GeminiMode { get; set; } = "web"; // "web" (Google Account default) or "api"
     public string GeminiApiKey { get; set; } = "";
     public string GeminiModel { get; set; } = "gemini-2.5-flash";
@@ -161,7 +164,44 @@ public class NotchSettings
     public int AutoLockIdleMinutes { get; set; } = 0; // 0 = disabled, e.g. 15, 30, 60
     public bool EnableBluetoothCapsule { get; set; } = true;
     public bool EnableFloatingPip { get; set; } = true;
+
+    // Modular In-Notch Card Widgets (All OFF by default; user enables desired ones in Settings -> Çentik Widget'ları)
+    public bool WidgetControl { get; set; } = false;
+    public bool WidgetMarket { get; set; } = false;
+    public bool WidgetForecast { get; set; } = false;
+    public bool WidgetQuickAi { get; set; } = false;
+    public bool WidgetAgenda { get; set; } = false;
+    public bool WidgetNews { get; set; } = false;
+    public bool WidgetSports { get; set; } = false;
+    public bool WidgetWellness { get; set; } = false;
+    public List<string> WidgetOrder { get; set; } = new()
+    {
+        "control", "market", "forecast", "quickai", "agenda", "news", "sports", "wellness"
+    };
+    public string WidgetNewsCategory { get; set; } = "tech"; // tech, general, github
+    public string WidgetSportsTeam { get; set; } = "Tümü";
+    public int WidgetWaterGoal { get; set; } = 8;
+
     public List<HotkeyBindingDto> Hotkeys { get; set; } = new();
+}
+
+public class WidgetNewsItemDto
+{
+    public string Title { get; set; } = "";
+    public string Source { get; set; } = "";
+    public string Url { get; set; } = "";
+    public string TimeText { get; set; } = "";
+}
+
+public class WidgetMatchItemDto
+{
+    public string League { get; set; } = "";
+    public string HomeTeam { get; set; } = "";
+    public string AwayTeam { get; set; } = "";
+    public string ScoreText { get; set; } = "- : -";
+    public string StatusText { get; set; } = "";
+    public bool IsLive { get; set; }
+    public bool IsFavorite { get; set; }
 }
 
 public class BluetoothDeviceDto

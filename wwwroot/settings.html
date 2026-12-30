@@ -540,6 +540,94 @@
       color: #fef08a;
     }
 
+    /* Widget Manager Cards */
+    .widget-mgr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .wm-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .wm-card.enabled {
+      border-color: rgba(var(--accent-rgb), 0.42);
+      background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.09), rgba(255, 255, 255, 0.035));
+    }
+
+    .wm-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wm-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.34);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .wm-ico svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: brightness(1.25);
+    }
+
+    .wm-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .wm-ord-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.14s ease;
+    }
+
+    .wm-ord-btn:hover:not(:disabled) {
+      background: rgba(var(--accent-rgb), 0.25);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: #fff;
+    }
+
+    .wm-ord-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -585,6 +673,11 @@
       <button class="side-btn active" data-sec="appearance">
         <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
         <span>Görünüm &amp; Konum</span>
+      </button>
+
+      <button class="side-btn" data-sec="widgets">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="1.8"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Çentik Widget'ları</span>
       </button>
 
       <button class="side-btn" data-sec="modules">
@@ -712,6 +805,67 @@
         </div>
       </section>
 
+      <!-- SECTION: MODULAR IN-NOTCH WIDGETS -->
+      <section id="sec-widgets" class="sec-pane">
+        <div class="page-head">
+          <div>
+            <h1>Çentik İçi Modüler Kart Widget'ları</h1>
+            <p>Çentik açıldığında Genel ekranında görünecek modüler kartları seçin ve ↑ / ↓ oklarıyla dizilim sırasını belirleyin.</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnEnableAllWidgets" class="btn primary">Tümünü Aç</button>
+            <button id="btnDisableAllWidgets" class="btn">Tümünü Kapat</button>
+          </div>
+        </div>
+
+        <div id="widgetMgrList" class="widget-mgr-list"></div>
+
+        <div class="group-label">Widget İçerik Özelleştirmeleri</div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">📰 Canlı Gündem Varsayılan Kategorisi</div>
+            <div class="card-sub">Gündem widget'ında öncelikli gösterilecek haber akışı</div>
+          </div>
+          <select id="selWidgetNewsCat" class="dark-select">
+            <option value="tech">Teknoloji (ShiftDelete / Webrazzi / DH)</option>
+            <option value="general">Genel Gündem (TRT Haber / BBC Türkçe)</option>
+            <option value="github">Yazılım &amp; Geliştirici (Dev / HN)</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">⚽ Favori Takım (Canlı Skor Önceliği)</div>
+            <div class="card-sub">Seçtiğiniz takımın maçı varsa en üstte vurgulu gösterilir</div>
+          </div>
+          <select id="selWidgetSportsTeam" class="dark-select">
+            <option value="Tümü">Tümü (Süper Lig &amp; Şampiyonlar Ligi)</option>
+            <option value="Galatasaray">Galatasaray</option>
+            <option value="Fenerbahçe">Fenerbahçe</option>
+            <option value="Beşiktaş">Beşiktaş</option>
+            <option value="Trabzonspor">Trabzonspor</option>
+            <option value="Real Madrid">Real Madrid</option>
+            <option value="Barcelona">Barcelona</option>
+            <option value="Liverpool">Liverpool</option>
+            <option value="Arsenal">Arsenal</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">💧 Günlük Su İçme Hedefi</div>
+            <div class="card-sub">Su &amp; Göz Sağlığı widget'ındaki günlük bardak hedefi</div>
+          </div>
+          <select id="selWidgetWaterGoal" class="dark-select">
+            <option value="6">6 Bardak (1.5 Litre)</option>
+            <option value="8">8 Bardak (2.0 Litre)</option>
+            <option value="10">10 Bardak (2.5 Litre)</option>
+            <option value="12">12 Bardak (3.0 Litre)</option>
+          </select>
+        </div>
+      </section>
+
       <!-- SECTION 2: MODULES & FEATURES -->
       <section id="sec-modules" class="sec-pane">
         <div class="page-head">
@@ -759,13 +913,25 @@
 
         <div class="card">
           <div class="card-info">
-            <div class="card-title">Hava Durumu Şehri</div>
-            <div class="card-sub">Kapalı çentikte ve Genel bakış kartında gösterilen canlı hava durumu konumu</div>
+            <div class="card-title">Hava Durumu Şehri &amp; Otomatik Konum</div>
+            <div class="card-sub">Şehir yazabilir veya GPS / Wi-Fi / Ağ konumunuza göre otomatik buldurabilirsiniz</div>
           </div>
           <div class="btn-group">
             <input id="cityInput" type="text" class="dark-input" placeholder="Örn: İstanbul, Giresun, Ankara..." />
+            <button id="btnAutoDetectCity" class="btn" title="Mevcut konumunuzu GPS / Wi-Fi / Ağ üzerinden otomatik bul">📍 Otomatik Bul</button>
             <button id="btnSaveCity" class="btn primary">Konumu Güncelle</button>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="card-info">
+            <div class="card-title">Konuma Göre Otomatik Güncelle</div>
+            <div class="card-sub">Açık olduğunda bilgisayar farklı bir şehre/ağa geçtiğinde hava durumunu otomatik günceller</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="chkAutoWeatherLoc" />
+            <span class="switch-slider"></span>
+          </label>
         </div>
 
         <div class="card">
@@ -877,12 +1043,107 @@
       }
 
       // Sidebar Navigation
+      function activateSection(secId) {
+        if (!secId) return;
+        document.querySelectorAll(".side-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === secId));
+        document.querySelectorAll(".sec-pane").forEach((p) => p.classList.toggle("active", p.id === `sec-${secId}`));
+      }
+
       document.querySelectorAll(".side-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".side-btn").forEach((b) => b.classList.toggle("active", b === btn));
-          document.querySelectorAll(".sec-pane").forEach((p) => p.classList.toggle("active", p.id === `sec-${btn.dataset.sec}`));
-        });
+        btn.addEventListener("click", () => activateSection(btn.dataset.sec));
       });
+
+      const WIDGET_DEFS = [
+        { id: "control", key: "widgetControl", icon: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></svg>`, title: "Hızlı Sistem Kontrol Merkezi Kartı", desc: "Wi-Fi, Bluetooth, Kafein, Ekran Kırpma, Yazı OCR ve RAM temizleme kısayol matrisi" },
+        { id: "market", key: "widgetMarket", icon: `<svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`, title: "Canlı Piyasa, Altın & Kripto Kartı", desc: "USD, EUR, Gram Altın, BTC 24s değişim yüzdesi ve 10 günlük canlı kur grafiği (sparkline)" },
+        { id: "forecast", key: "widgetForecast", icon: `<svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`, title: "5 Günlük Hava & Yağış Tahmini Kartı", desc: "Seçili şehrin 5 günlük en yüksek/düşük sıcaklık ve yağış olasılığı tablosu" },
+        { id: "quickai", key: "widgetQuickAi", icon: `<svg viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`, title: "Tek Satır Hızlı Çeviri & Gemini Asistan Kartı", desc: "Sekme değiştirmeden anında TR ↔ EN çeviri ve tek satır Gemini yanıt kutusu" },
+        { id: "agenda", key: "widgetAgenda", icon: `<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`, title: "Hızlı Yapılacaklar (To-Do) & Bugünün Ajandası", desc: "Genel ekrandan görev ekleme/tikleme ve bugünkü yaklaşan alarmları görme" },
+        { id: "news", key: "widgetNews", icon: `<svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>`, title: "Canlı Gündem, Teknoloji & Geliştirici Başlıkları", desc: "Teknoloji, Haber ve Dev/GitHub kaynaklarından anlık tıklanabilir son dakika başlıkları" },
+        { id: "sports", key: "widgetSports", icon: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16.5 10.2 14.8 15.5 9.2 15.5 7.5 10.2 12 7"/></svg>`, title: "Canlı Maç Skoru & Takım Fikstür Kartı", desc: "Süper Lig, Şampiyonlar Ligi ve favori takımınızın canlı skor / sıradaki maç takibi" },
+        { id: "wellness", key: "widgetWellness", icon: `<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`, title: "Su İçme & 20-20-20 Göz Sağlığı Sayacı", desc: "Günlük su tüketim barları (+1 Bardak) ve dairesel halkalı göz dinlendirme sayacı" }
+      ];
+
+      function getNormalizedWidgetOrder() {
+        const def = WIDGET_DEFS.map((w) => w.id);
+        const ord = Array.isArray(settings.widgetOrder) ? [...settings.widgetOrder] : [];
+        def.forEach((id) => { if (!ord.includes(id)) ord.push(id); });
+        return ord.filter((id) => def.includes(id));
+      }
+
+      function renderWidgetManager() {
+        const box = el("widgetMgrList");
+        if (!box) return;
+        box.innerHTML = "";
+        const order = getNormalizedWidgetOrder();
+        settings.widgetOrder = order;
+
+        order.forEach((wid, idx) => {
+          const def = WIDGET_DEFS.find((w) => w.id === wid);
+          if (!def) return;
+          const isOn = !!settings[def.key];
+
+          const row = document.createElement("div");
+          row.className = "wm-card" + (isOn ? " enabled" : "");
+
+          const left = document.createElement("div");
+          left.className = "wm-left";
+          left.innerHTML = `
+            <div class="wm-ico">${def.icon}</div>
+            <div class="tc-text">
+              <div class="tc-title">${def.title}</div>
+              <div class="tc-desc">${def.desc}</div>
+            </div>
+          `;
+
+          const right = document.createElement("div");
+          right.className = "wm-right";
+
+          const upBtn = document.createElement("button");
+          upBtn.className = "wm-ord-btn";
+          upBtn.textContent = "↑";
+          upBtn.title = "Yukarı Taşı";
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener("click", () => {
+            const arr = getNormalizedWidgetOrder();
+            [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+            settings.widgetOrder = arr;
+            renderWidgetManager();
+            pushSettings("Widget sırası güncellendi");
+          });
+
+          const dnBtn = document.createElement("button");
+          dnBtn.className = "wm-ord-btn";
+          dnBtn.textContent = "↓";
+          dnBtn.title = "Aşağı Taşı";
+          dnBtn.disabled = idx === order.length - 1;
+          dnBtn.addEventListener("click", () => {
+            const arr = getNormalizedWidgetOrder();
+            [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+            settings.widgetOrder = arr;
+            renderWidgetManager();
+            pushSettings("Widget sırası güncellendi");
+          });
+
+          const sw = document.createElement("label");
+          sw.className = "switch";
+          const inp = document.createElement("input");
+          inp.type = "checkbox";
+          inp.checked = isOn;
+          inp.addEventListener("change", () => {
+            settings[def.key] = inp.checked;
+            row.classList.toggle("enabled", inp.checked);
+            pushSettings(`${def.title}: ${inp.checked ? "Açık" : "Kapalı"}`);
+          });
+          const sl = document.createElement("span");
+          sl.className = "switch-slider";
+          sw.append(inp, sl);
+
+          right.append(upBtn, dnBtn, sw);
+          row.append(left, right);
+          box.appendChild(row);
+        });
+      }
 
       function formatOffset(off) {
         const v = Math.round(Number(off) || 0);
@@ -992,6 +1253,7 @@
 
         el("monitorSelect").value = String(settings.monitorIndex || 0);
         el("cityInput").value = settings.weatherCity || "İstanbul";
+        el("chkAutoWeatherLoc").checked = !!settings.autoWeatherLocation;
 
         el("chkAutoNightDim").checked = !!settings.autoNightDimEnabled;
         el("inpAutoNightTime").value = settings.autoNightTimeHHmm || "23:00";
@@ -1000,6 +1262,10 @@
         el("chkAutoStart").checked = !!settings.autoStart;
 
         buildModuleCards(el("moduleSearchInp").value);
+        renderWidgetManager();
+        el("selWidgetNewsCat").value = settings.widgetNewsCategory || "tech";
+        el("selWidgetSportsTeam").value = settings.widgetSportsTeam || "Tümü";
+        el("selWidgetWaterGoal").value = String(settings.widgetWaterGoal || 8);
         renderHotkeys();
       }
 
@@ -1075,6 +1341,25 @@
       });
 
       // Modules search & enable all
+      el("btnEnableAllWidgets").addEventListener("click", () => {
+        WIDGET_DEFS.forEach((w) => { settings[w.key] = true; });
+        renderWidgetManager();
+        pushSettings("Tüm çentik widget'ları açıldı");
+      });
+      el("btnDisableAllWidgets").addEventListener("click", () => {
+        WIDGET_DEFS.forEach((w) => { settings[w.key] = false; });
+        renderWidgetManager();
+        pushSettings("Tüm çentik widget'ları kapatıldı");
+      });
+      ["selWidgetNewsCat", "selWidgetSportsTeam", "selWidgetWaterGoal"].forEach((id) => {
+        el(id).addEventListener("change", () => {
+          settings.widgetNewsCategory = el("selWidgetNewsCat").value || "tech";
+          settings.widgetSportsTeam = el("selWidgetSportsTeam").value || "Tümü";
+          settings.widgetWaterGoal = Number(el("selWidgetWaterGoal").value) || 8;
+          pushSettings("Widget tercihleri kaydedildi");
+        });
+      });
+
       el("moduleSearchInp").addEventListener("input", (e) => buildModuleCards(e.target.value));
       el("btnEnableAllMods").addEventListener("click", () => {
         MODULE_DEFS.forEach((m) => {
@@ -1169,6 +1454,20 @@
         if (e.key === "Enter") el("btnSaveCity").click();
       });
 
+      el("btnAutoDetectCity").addEventListener("click", () => {
+        el("btnAutoDetectCity").disabled = true;
+        el("btnAutoDetectCity").textContent = "Konum Aranıyor...";
+        send("autoDetectWeatherLocation");
+      });
+
+      el("chkAutoWeatherLoc").addEventListener("change", () => {
+        settings.autoWeatherLocation = el("chkAutoWeatherLoc").checked;
+        pushSettings(settings.autoWeatherLocation ? "Otomatik konum takibi açıldı" : "Otomatik konum takibi kapatıldı");
+        if (settings.autoWeatherLocation) {
+          send("autoDetectWeatherLocation");
+        }
+      });
+
       ["chkAutoNightDim", "inpAutoNightTime", "selAutoNightBright", "selAutoLockIdle", "chkAutoStart"].forEach((id) => {
         el(id).addEventListener("change", () => {
           settings.autoNightDimEnabled = el("chkAutoNightDim").checked;
@@ -1197,8 +1496,13 @@
               monSel.appendChild(opt);
             });
             applyUiFromSettings(p.settings || {});
+            if (p.initialSection) activateSection(p.initialSection);
             break;
           }
+
+          case "openSection":
+            if (p?.section) activateSection(p.section);
+            break;
 
           case "settingsUpdated":
             applyUiFromSettings(p || {});
@@ -1209,6 +1513,13 @@
               settings.hotkeys = p.hotkeys;
               renderHotkeys();
             }
+            if (p?.message) showToast(p.message);
+            break;
+
+          case "weatherAutoDetected":
+            el("btnAutoDetectCity").disabled = false;
+            el("btnAutoDetectCity").textContent = "📍 Otomatik Bul";
+            if (p?.city) el("cityInput").value = p.city;
             if (p?.message) showToast(p.message);
             break;
         }

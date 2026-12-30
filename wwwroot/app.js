@@ -23,6 +23,7 @@
       weatherCity: "İstanbul",
       weatherLat: 41.0082,
       weatherLon: 28.9784,
+      autoWeatherLocation: false,
       geminiMode: "web",
       geminiApiKey: "",
       geminiModel: "gemini-2.5-flash",
@@ -53,8 +54,29 @@
       autoLockIdleMinutes: 0,
       enableBluetoothCapsule: true,
       enableFloatingPip: true,
+      widgetControl: false,
+      widgetMarket: false,
+      widgetForecast: false,
+      widgetQuickAi: false,
+      widgetAgenda: false,
+      widgetNews: false,
+      widgetSports: false,
+      widgetWellness: false,
+      widgetOrder: ["control", "market", "forecast", "quickai", "agenda", "news", "sports", "wellness"],
+      widgetNewsCategory: "tech",
+      widgetSportsTeam: "Tümü",
+      widgetWaterGoal: 8,
       hotkeys: []
     },
+    waterCountToday: 0,
+    quickAiMode: "translate",
+    lastQuickAiAnswer: "",
+    eyeRemainSec: 20 * 60,
+    eyeTimerPaused: false,
+    forecastDays: [],
+    btcChange24h: null,
+    widgetNewsLoadedAt: 0,
+    widgetSportsLoadedAt: 0,
     pendingGemImageB64: null,
     gemBusy: false,
     winNotifHistory: [],
@@ -190,8 +212,13 @@
     if (state.activeTab === "overview") {
       shell.classList.add("auto-fit");
       shell.style.width = "";
+      const maxShellH = Math.min(688, Math.max(440, window.innerHeight - 36));
+      const ovPanel = el("tab-overview");
+      if (ovPanel) {
+        ovPanel.style.maxHeight = `${maxShellH - 60}px`;
+      }
       const naturalH = el("expandedView").offsetHeight;
-      shell.style.height = `${Math.max(220, naturalH)}px`;
+      shell.style.height = `${Math.min(maxShellH, Math.max(220, naturalH))}px`;
     } else if (isGem) {
       shell.classList.remove("auto-fit");
       const { w, h } = getClampedGeminiSize();
@@ -832,6 +859,8 @@
     el("btnCaffeineTop").classList.toggle("active", active);
     el("qaCaffeineChip").classList.toggle("active", active);
     el("compactCaffeineDot").classList.toggle("hidden", !active);
+    el("nwBtnCaf")?.classList.toggle("active", active);
+    if (el("nwLblCaf")) el("nwLblCaf").textContent = active ? "Açık" : "Kapalı";
   }
 
   // --- LIVE WEATHER (Open-Meteo Free API, No Key Required) ---
@@ -857,8 +886,9 @@
   async function refreshWeather() {
     const { weatherLat, weatherLon, weatherCity } = state.settings;
     el("weatherCityLbl").textContent = weatherCity || "İstanbul";
+    if (el("nwForecastCity")) el("nwForecastCity").textContent = weatherCity || "İstanbul";
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${weatherLat}&longitude=${weatherLon}&current_weather=true`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${weatherLat}&longitude=${weatherLon}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
       const res = await fetch(url);
       if (!res.ok) return;
       const data = await res.json();
@@ -878,12 +908,37 @@
         updateClockAndCompact();
         reportBounds();
       }
+      if (data.daily && Array.isArray(data.daily.time)) {
+        const dayNames = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+        state.forecastDays = data.daily.time.slice(0, 5).map((iso, i) => {
+          const d = new Date(`${iso}T12:00:00`);
+          const lbl = i === 0 ? "Bugün" : dayNames[d.getDay()];
+          const wCode = data.daily.weathercode?.[i] ?? 1;
+          const [ico] = weatherCodeMap[wCode] || [SVG_ICONS.cloudSun];
+          const tMax = Math.round(data.daily.temperature_2m_max?.[i] ?? 0);
+          const tMin = Math.round(data.daily.temperature_2m_min?.[i] ?? 0);
+          const rain = Math.round(data.daily.precipitation_probability_max?.[i] ?? 0);
+          return { lbl, ico, tMax, tMin, rain };
+        });
+        renderForecastWidget();
+      }
     } catch {
       el("weatherDesc").textContent = "Çevrimdışı";
     }
   }
 
   setInterval(refreshWeather, 15 * 60 * 1000);
+  setInterval(() => {
+    if (state.settings.autoWeatherLocation) {
+      send("autoDetectWeatherLocation");
+    }
+  }, 2 * 60 * 60 * 1000);
+
+  el("btnAutoLocInline")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    showToast("Mevcut konumunuz algılanıyor...");
+    send("autoDetectWeatherLocation");
+  });
 
   // --- TAB 2: DOCK APPS & QUICK SYSTEM ACTIONS ---
   function renderDock(apps) {
@@ -985,6 +1040,8 @@
       radioBtn.disabled = false;
       radioBtn.textContent = state.btRadioOn ? "Bluetooth: Açık" : "Bluetooth: Kapalı";
       radioBtn.classList.toggle("active", state.btRadioOn);
+      el("nwBtnBt")?.classList.toggle("active", state.btRadioOn);
+      if (el("nwLblBt")) el("nwLblBt").textContent = state.btRadioOn ? "Açık" : "Kapalı";
     }
 
     const box = el("btDevicesList");
@@ -2898,6 +2955,7 @@
   });
 
   function renderTodos() {
+    renderAgendaWidget();
     const list = el("todoList");
     list.innerHTML = "";
     if (state.todos.length === 0 && state.reminders.length === 0) {
@@ -3717,14 +3775,15 @@
 
     try {
       const [btcRes, goldRes] = await Promise.all([
-        fetch("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT"),
+        fetch("https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT"),
         fetch("https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT")
       ]);
       if (btcRes.ok) {
         const b = await btcRes.json();
-        const btc = Number(b.price);
+        const btc = Number(b.lastPrice ?? b.price);
         if (btc > 0) {
           state.rates.btcUsd = btc;
+          state.btcChange24h = Number(b.priceChangePercent);
           el("rateBtc").textContent = `$${Math.round(btc).toLocaleString("en-US")}`;
         }
       }
@@ -3740,6 +3799,8 @@
     } catch {}
 
     updateFinanceConverter();
+    renderMarketWidget();
+    refreshUsdSparkline();
   }
 
   el("convAmount").addEventListener("focus", () => send("focusWindow"));
@@ -3967,9 +4028,381 @@
     renderClipboard(state.clipboard);
     renderSnippets();
     applyGeminiModeUi();
+    syncOverviewWidgets();
     updateClockAndCompact();
+    if (state.expanded && state.activeTab === "overview") {
+      syncExpandedHeight();
+    }
     trackTransitionBounds(400);
   }
+
+  // --- MODULAR IN-NOTCH OVERVIEW WIDGETS ENGINE ---
+  const WIDGET_SETTING_KEYS = {
+    control: "widgetControl",
+    market: "widgetMarket",
+    forecast: "widgetForecast",
+    quickai: "widgetQuickAi",
+    agenda: "widgetAgenda",
+    news: "widgetNews",
+    sports: "widgetSports",
+    wellness: "widgetWellness"
+  };
+
+  function syncOverviewWidgets() {
+    const deck = el("notchWidgetDeck");
+    if (!deck) return;
+
+    const defaultOrder = ["control", "market", "forecast", "quickai", "agenda", "news", "sports", "wellness"];
+    const order = Array.isArray(state.settings.widgetOrder) && state.settings.widgetOrder.length > 0
+      ? [...state.settings.widgetOrder]
+      : defaultOrder;
+    defaultOrder.forEach((id) => { if (!order.includes(id)) order.push(id); });
+
+    const visibleCards = [];
+    order.forEach((wid) => {
+      const card = el(`nwCard-${wid}`);
+      if (!card) return;
+      deck.appendChild(card);
+      const prop = WIDGET_SETTING_KEYS[wid];
+      const enabled = !!state.settings[prop];
+      card.classList.toggle("hidden", !enabled);
+      card.classList.remove("nw-span-full");
+      if (enabled) visibleCards.push(card);
+    });
+
+    deck.classList.toggle("hidden", visibleCards.length === 0);
+    el("nwFooterBar")?.classList.toggle("hidden", visibleCards.length === 0);
+    // Always keep strict 2-column Bento pairing (like System + Weather row) without stretching odd cards across full width!
+
+    const cat = state.settings.widgetNewsCategory || "tech";
+    document.querySelectorAll(".nw-news-cat").forEach((b) => {
+      b.classList.toggle("active", b.dataset.cat === cat);
+    });
+    const team = state.settings.widgetSportsTeam || "Tümü";
+    if (el("nwSportsTeamBadge")) {
+      el("nwSportsTeamBadge").textContent = (!team || team === "Tümü") ? "Süper Lig" : team;
+    }
+
+    renderMarketWidget();
+    renderForecastWidget();
+    renderAgendaWidget();
+    renderWellnessWidget();
+
+    if (state.settings.widgetNews && Date.now() - state.widgetNewsLoadedAt > 120000) {
+      state.widgetNewsLoadedAt = Date.now();
+      send("fetchWidgetNews", { category: cat });
+    }
+    if (state.settings.widgetSports && Date.now() - state.widgetSportsLoadedAt > 90000) {
+      state.widgetSportsLoadedAt = Date.now();
+      send("fetchWidgetSports", { team });
+    }
+  }
+
+  function renderMarketWidget() {
+    if (!el("nwRateUsd")) return;
+    const r = state.rates;
+    el("nwRateUsd").textContent = r.usdTry > 0 ? `${r.usdTry.toFixed(2)} ₺` : "-- ₺";
+    el("nwRateEur").textContent = r.eurTry > 0 ? `${r.eurTry.toFixed(2)} ₺` : "-- ₺";
+    el("nwRateGold").textContent = r.goldGramTry > 0 ? `${Math.round(r.goldGramTry).toLocaleString("tr-TR")} ₺` : "-- ₺";
+    el("nwRateBtc").textContent = r.btcUsd > 0 ? `$${Math.round(r.btcUsd).toLocaleString("en-US")}` : "$--";
+    const chgEl = el("nwBtcChg");
+    if (chgEl && Number.isFinite(state.btcChange24h)) {
+      const v = state.btcChange24h;
+      chgEl.textContent = `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+      chgEl.className = "mk-chg " + (v >= 0 ? "up" : "down");
+    }
+  }
+
+  async function refreshUsdSparkline() {
+    try {
+      const end = new Date();
+      const start = new Date(Date.now() - 10 * 86400000);
+      const fmt = (d) => d.toISOString().slice(0, 10);
+      const res = await fetch(`https://api.frankfurter.app/${fmt(start)}..${fmt(end)}?from=USD&to=TRY`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const pts = Object.values(data.rates || {}).map((x) => Number(x.TRY)).filter((v) => v > 0);
+      if (pts.length >= 2 && el("nwMktSparkPath")) {
+        const min = Math.min(...pts);
+        const max = Math.max(...pts);
+        const span = Math.max(0.0001, max - min);
+        const coords = pts.map((v, idx) => {
+          const x = ((idx / (pts.length - 1)) * 180).toFixed(1);
+          const y = (20 - ((v - min) / span) * 15.5).toFixed(1);
+          return { x, y };
+        });
+        const lineD = coords.map((c, idx) => `${idx === 0 ? "M" : "L"}${c.x},${c.y}`).join(" ");
+        el("nwMktSparkPath").setAttribute("d", lineD);
+        if (el("nwMktSparkArea")) {
+          el("nwMktSparkArea").setAttribute("d", `M0,24 ${coords.map((c) => `L${c.x},${c.y}`).join(" ")} L180,24 Z`);
+        }
+      }
+    } catch {}
+  }
+
+  function renderForecastWidget() {
+    const box = el("nwForecastRow");
+    if (!box) return;
+    if (!state.forecastDays || state.forecastDays.length === 0) return;
+    box.innerHTML = "";
+    state.forecastDays.forEach((d) => {
+      const cell = document.createElement("div");
+      cell.className = "nw-fc-day";
+      cell.innerHTML = `
+        <div class="nw-fc-name">${d.lbl}</div>
+        <div class="nw-fc-ico">${d.ico}</div>
+        <div class="nw-fc-temp">${d.tMax}° <span>${d.tMin}°</span></div>
+        <div class="nw-fc-rain-wrap">
+          <div class="nw-fc-rbar"><i style="width:${Math.min(100, Math.max(6, d.rain))}%"></i></div>
+          <div class="nw-fc-rain">%${d.rain}</div>
+        </div>
+      `;
+      box.appendChild(cell);
+    });
+  }
+
+  function renderAgendaWidget() {
+    const box = el("nwAgendaList");
+    if (!box) return;
+    box.innerHTML = "";
+
+    const todayIso = getTodayIso();
+    const todayEvents = (state.calendarEvents || []).filter((e) => e.dateIso === todayIso);
+    const pendingCount = (state.todos || []).filter((t) => !t.done).length + todayEvents.length;
+    if (el("nwAgendaCount")) el("nwAgendaCount").textContent = `${pendingCount} Aktif`;
+
+    todayEvents.slice(0, 2).forEach((ev) => {
+      const row = document.createElement("div");
+      row.className = "nw-todo-row";
+      row.innerHTML = `<span class="nw-ev-dot"></span><span class="nw-todo-txt">[${ev.timeHHmm}] ${ev.title}</span>`;
+      row.addEventListener("click", () => switchTab("calendar"));
+      box.appendChild(row);
+    });
+
+    (state.todos || []).slice(0, 4).forEach((t) => {
+      const row = document.createElement("div");
+      row.className = "nw-todo-row" + (t.done ? " done" : "");
+      const pill = document.createElement("span");
+      pill.className = "nw-chk-pill";
+      pill.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+      const sp = document.createElement("span");
+      sp.className = "nw-todo-txt";
+      sp.textContent = t.text;
+      row.addEventListener("click", () => {
+        t.done = !t.done;
+        send("saveTodos", { todos: state.todos });
+        renderTodos();
+      });
+      row.append(pill, sp);
+      box.appendChild(row);
+    });
+
+    if (todayEvents.length === 0 && (!state.todos || state.todos.length === 0)) {
+      box.innerHTML = `<div class="nw-empty">Bugün için kayıtlı görev veya alarm yok.</div>`;
+    }
+  }
+
+  function renderNewsWidget(items) {
+    const box = el("nwNewsList");
+    if (!box) return;
+    if (!Array.isArray(items) || items.length === 0) {
+      box.innerHTML = `<div class="nw-empty">Haber kaynağına şu an ulaşılamadı.</div>`;
+      return;
+    }
+    box.innerHTML = "";
+    items.slice(0, 3).forEach((it) => {
+      const row = document.createElement("div");
+      row.className = "nw-news-row";
+      row.title = `${it.source}: ${it.title}`;
+      row.innerHTML = `
+        <span class="nw-news-dot"></span>
+        <span class="nw-news-ttl">${it.title}</span>
+        <span class="nw-news-meta">${it.timeText || it.source}</span>
+      `;
+      row.addEventListener("click", () => {
+        if (it.url) send("launchPath", { path: it.url });
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function renderSportsWidget(matches) {
+    const box = el("nwSportsList");
+    if (!box) return;
+    if (!Array.isArray(matches) || matches.length === 0) {
+      box.innerHTML = `<div class="nw-empty">Yakın tarihli aktif maç bulunamadı.</div>`;
+      return;
+    }
+    box.innerHTML = "";
+    matches.slice(0, 3).forEach((m) => {
+      const row = document.createElement("div");
+      row.className = "nw-match-row" + (m.isFavorite ? " fav" : "");
+      row.title = m.league;
+      row.innerHTML = `
+        <span class="nw-m-teams">${m.homeTeam} - ${m.awayTeam}</span>
+        <span class="nw-m-score">${m.scoreText}</span>
+        <span class="nw-m-stat ${m.isLive ? "live" : ""}">${m.isLive ? "● " : ""}${m.statusText}</span>
+      `;
+      box.appendChild(row);
+    });
+  }
+
+  function renderWellnessWidget() {
+    const goal = Math.max(4, Number(state.settings.widgetWaterGoal) || 8);
+    const cur = Math.max(0, Number(state.waterCountToday) || 0);
+    if (el("nwWaterText")) el("nwWaterText").textContent = `${cur} / ${goal} Bardak`;
+    const drops = el("nwWaterDrops");
+    if (drops) {
+      drops.innerHTML = "";
+      const totalPills = Math.min(14, Math.max(goal, cur));
+      for (let i = 0; i < totalPills; i++) {
+        const d = document.createElement("span");
+        d.className = "nw-drop" + (i < cur ? " filled" : "");
+        drops.appendChild(d);
+      }
+    }
+  }
+
+  setInterval(() => {
+    if (!state.settings.widgetWellness || state.eyeTimerPaused) return;
+    state.eyeRemainSec = Math.max(0, state.eyeRemainSec - 1);
+    const mm = String(Math.floor(state.eyeRemainSec / 60)).padStart(2, "0");
+    const ss = String(state.eyeRemainSec % 60).padStart(2, "0");
+    if (el("nwEyeTimer")) el("nwEyeTimer").textContent = `${mm}:${ss}`;
+    if (el("nwEyeRingBar")) {
+      const pct = state.eyeRemainSec / (20 * 60);
+      el("nwEyeRingBar").style.strokeDashoffset = (113.1 * (1 - pct)).toFixed(1);
+    }
+    if (state.eyeRemainSec === 0) {
+      state.eyeRemainSec = 20 * 60;
+      showCompactAlertBanner("eye", "20 sn Göz Molası: 6m Uzağa Bakın", "20-20-20");
+      showToast("Göz Dinlendirme Zamanı: 20 saniye uzağa bakın");
+    }
+  }, 1000);
+
+  document.querySelectorAll("[data-open-widgets]").forEach((b) => {
+    b.addEventListener("click", () => send("openSettingsWindow", { section: "widgets" }));
+  });
+  el("btnManageWidgetsInline")?.addEventListener("click", () => send("openSettingsWindow", { section: "widgets" }));
+
+  el("nwBtnWifi")?.addEventListener("click", () => send("launchPath", { path: "ms-settings:network-wifi" }));
+  el("nwBtnBt")?.addEventListener("click", () => send("btToggleRadio", { turnOn: !state.btRadioOn }));
+  el("nwBtnCaf")?.addEventListener("click", () => send("quickAction", { action: "caffeine" }));
+  el("nwBtnSnip")?.addEventListener("click", () => send("quickAction", { action: "snip" }));
+  el("nwBtnOcr")?.addEventListener("click", () => send("runScreenOcr"));
+  el("nwBtnRam")?.addEventListener("click", () => send("optimizeRam"));
+
+  el("nwBtnRefreshMarket")?.addEventListener("click", () => {
+    refreshMarketRates();
+    showToast("Piyasa verileri güncellendi");
+  });
+  document.querySelectorAll("[data-copy-rate]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const k = pill.dataset.copyRate;
+      const valMap = {
+        usd: el("nwRateUsd")?.textContent,
+        eur: el("nwRateEur")?.textContent,
+        gold: el("nwRateGold")?.textContent,
+        btc: el("nwRateBtc")?.textContent
+      };
+      const txt = valMap[k] || "";
+      if (txt && !txt.includes("--")) {
+        send("copyText", { text: txt });
+        showToast(`${txt} kopyalandı`);
+      }
+    });
+  });
+
+  function setQuickAiMode(mode) {
+    state.quickAiMode = mode;
+    el("nwModeTr")?.classList.toggle("active", mode === "translate");
+    el("nwModeAi")?.classList.toggle("active", mode === "ai");
+    if (el("nwQuickAiInp")) {
+      el("nwQuickAiInp").placeholder = mode === "translate"
+        ? "Çevrilecek metni yazın (TR ↔ EN)..."
+        : "Gemini'ye tek satır soru sorun...";
+    }
+  }
+  el("nwModeTr")?.addEventListener("click", () => setQuickAiMode("translate"));
+  el("nwModeAi")?.addEventListener("click", () => setQuickAiMode("ai"));
+
+  function runQuickAiOrTranslate() {
+    const inp = el("nwQuickAiInp");
+    const txt = (inp?.value || "").trim();
+    if (!txt) return;
+    if (el("nwQuickAiOut")) el("nwQuickAiOut").innerHTML = `<span class="nw-muted">İşleniyor...</span>`;
+    if (state.quickAiMode === "translate") {
+      send("widgetQuickTranslate", { text: txt });
+    } else {
+      send("widgetQuickAiAsk", { text: txt });
+    }
+  }
+  el("nwQuickAiInp")?.addEventListener("focus", () => send("focusWindow"));
+  el("nwQuickAiInp")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") runQuickAiOrTranslate();
+  });
+  el("nwQuickAiBtn")?.addEventListener("click", runQuickAiOrTranslate);
+  el("nwQuickAiOut")?.addEventListener("click", () => {
+    if (state.lastQuickAiAnswer) {
+      send("copyText", { text: state.lastQuickAiAnswer });
+      showToast("Yanıt panoya kopyalandı");
+    }
+  });
+
+  function addQuickAgendaTodo() {
+    const inp = el("nwTodoInp");
+    const txt = (inp?.value || "").trim();
+    if (!txt) return;
+    state.todos.unshift({
+      id: Math.random().toString(36).slice(2, 11),
+      text: txt,
+      done: false
+    });
+    inp.value = "";
+    send("saveTodos", { todos: state.todos });
+    renderTodos();
+  }
+  el("nwTodoInp")?.addEventListener("focus", () => send("focusWindow"));
+  el("nwTodoInp")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addQuickAgendaTodo();
+  });
+  el("nwTodoAddBtn")?.addEventListener("click", addQuickAgendaTodo);
+
+  document.querySelectorAll(".nw-news-cat").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cat = btn.dataset.cat || "tech";
+      state.settings.widgetNewsCategory = cat;
+      document.querySelectorAll(".nw-news-cat").forEach((b) => b.classList.toggle("active", b === btn));
+      if (el("nwNewsList")) el("nwNewsList").innerHTML = `<div class="nw-empty">Başlıklar yükleniyor...</div>`;
+      pushSettings();
+      send("fetchWidgetNews", { category: cat });
+    });
+  });
+
+  el("nwBtnRefreshSports")?.addEventListener("click", () => {
+    if (el("nwSportsList")) el("nwSportsList").innerHTML = `<div class="nw-empty">Skorlar yenileniyor...</div>`;
+    send("fetchWidgetSports", { team: state.settings.widgetSportsTeam || "Tümü" });
+  });
+
+  el("nwBtnAddWater")?.addEventListener("click", () => {
+    state.waterCountToday = (Number(state.waterCountToday) || 0) + 1;
+    renderWellnessWidget();
+    send("updateWaterCount", { count: state.waterCountToday });
+    const goal = Number(state.settings.widgetWaterGoal) || 8;
+    if (state.waterCountToday === goal) {
+      showToast("🎉 Günlük su hedefini tamamladınız!");
+    }
+  });
+  el("nwBtnResetWater")?.addEventListener("click", () => {
+    state.waterCountToday = 0;
+    renderWellnessWidget();
+    send("updateWaterCount", { count: 0 });
+  });
+  el("nwEyeToggleBox")?.addEventListener("click", () => {
+    state.eyeRemainSec = 20 * 60;
+    if (el("nwEyeTimer")) el("nwEyeTimer").textContent = "20:00";
+    showToast("👁️ 20 dakikalık göz sağlığı sayacı yenilendi");
+  });
 
   function pushSettings() {
     send("updateSettings", { settings: state.settings });
@@ -3992,6 +4425,7 @@
         state.reminders = cfg.reminders || [];
         state.calendarEvents = cfg.calendarEvents || [];
         state.quickSnippets = cfg.quickSnippets || [];
+        state.waterCountToday = cfg.waterCountToday || 0;
         state.vaultHasPin = !!p.vaultHasPin;
         renderTodos();
         renderCalendar();
@@ -4353,6 +4787,29 @@
 
       case "settingsUpdated":
         applySettingsToUi(p);
+        break;
+
+      case "widgetNewsData":
+        renderNewsWidget(p?.items || []);
+        if (state.expanded && state.activeTab === "overview") syncExpandedHeight();
+        break;
+
+      case "widgetSportsData":
+        renderSportsWidget(p?.matches || []);
+        if (state.expanded && state.activeTab === "overview") syncExpandedHeight();
+        break;
+
+      case "widgetQuickAiResult":
+        state.lastQuickAiAnswer = p?.text || "";
+        if (el("nwQuickAiOut")) {
+          const badge = p?.meta ? `<b style="color:var(--accent)">[${p.meta}]</b> ` : "";
+          el("nwQuickAiOut").innerHTML = badge + (p?.text || "").replace(/</g, "&lt;");
+        }
+        break;
+
+      case "waterUpdated":
+        state.waterCountToday = p?.count ?? 0;
+        renderWellnessWidget();
         break;
 
       case "toast":

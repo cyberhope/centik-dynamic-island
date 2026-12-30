@@ -327,9 +327,278 @@
 
               <div class="wc-bot-row">
                 <div id="weatherDesc" class="weather-desc">Hava durumu yükleniyor...</div>
-                <div id="weatherCityLbl" class="weather-city">İstanbul</div>
+                <button id="btnAutoLocInline" class="weather-city-btn" title="Tıkla: Mevcut konumuna göre otomatik güncelle">
+                  <svg class="v-ico loc-pin-ico" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span id="weatherCityLbl" class="weather-city">İstanbul</span>
+                </button>
               </div>
             </div>
+          </div>
+
+          <!-- MODULAR IN-NOTCH WIDGET CARDS DECK (2-Column Hardware Bento Grid) -->
+          <div id="notchWidgetDeck" class="notch-widget-deck hidden">
+
+            <!-- WIDGET 1: QUICK SYSTEM CONTROL CENTER -->
+            <div class="nw-card" id="nwCard-control" data-wid="control">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico">
+                    <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></svg>
+                  </span>
+                  <span class="nw-title">KONTROL MERKEZİ</span>
+                </div>
+                <button class="nw-mini-act" data-open-widgets="1" title="Widget'ları Düzenle">
+                  <svg class="v-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+                  <span>Düzenle</span>
+                </button>
+              </div>
+              <div class="nw-ctrl-grid">
+                <button id="nwBtnWifi" class="nw-ctrl-tile active" title="Windows Wi-Fi &amp; Ağ Ayarları">
+                  <span class="nw-ct-orb">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+                  </span>
+                  <div class="nw-ct-meta">
+                    <span class="nw-ct-lbl">Wi-Fi</span>
+                    <span class="nw-ct-sub">Bağlı</span>
+                  </div>
+                </button>
+                <button id="nwBtnBt" class="nw-ctrl-tile active" title="Bluetooth Aç / Kapat">
+                  <span class="nw-ct-orb">
+                    <svg class="v-ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                  </span>
+                  <div class="nw-ct-meta">
+                    <span class="nw-ct-lbl">Bluetooth</span>
+                    <span id="nwLblBt" class="nw-ct-sub">Açık</span>
+                  </div>
+                </button>
+                <button id="nwBtnCaf" class="nw-ctrl-tile" title="Ekranı Uyanık Tut (Kafein Modu)">
+                  <span class="nw-ct-orb">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                  </span>
+                  <div class="nw-ct-meta">
+                    <span class="nw-ct-lbl">Kafein</span>
+                    <span id="nwLblCaf" class="nw-ct-sub">Kapalı</span>
+                  </div>
+                </button>
+                <button id="nwBtnSnip" class="nw-ctrl-tile" title="Ekran Alıntısı Aracı">
+                  <span class="nw-ct-orb">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                  </span>
+                  <div class="nw-ct-meta">
+                    <span class="nw-ct-lbl">Kırp</span>
+                    <span class="nw-ct-sub">Ekran</span>
+                  </div>
+                </button>
+                <button id="nwBtnOcr" class="nw-ctrl-tile" title="Ekrandan Yazı Kopyala (OCR)">
+                  <span class="nw-ct-orb">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="13" y2="17"/></svg>
+                  </span>
+                  <div class="nw-ct-meta">
+                    <span class="nw-ct-lbl">OCR</span>
+                    <span class="nw-ct-sub">Metin Al</span>
+                  </div>
+                </button>
+                <button id="nwBtnRam" class="nw-ctrl-tile" title="Arka Plan RAM Belleğini Rahatlat">
+                  <span class="nw-ct-orb">
+                    <svg class="v-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </span>
+                  <div class="nw-ct-meta">
+                    <span class="nw-ct-lbl">RAM Boost</span>
+                    <span class="nw-ct-sub">Temizle</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- WIDGET 2: LIVE MARKET, GOLD & CRYPTO SPARKLINE -->
+            <div class="nw-card" id="nwCard-market" data-wid="market">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico">
+                    <svg class="v-ico" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                  </span>
+                  <span class="nw-title">CANLI PİYASA</span>
+                </div>
+                <button id="nwBtnRefreshMarket" class="nw-mini-act" title="Kurları Yenile">
+                  <svg class="v-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                  <span>Canlı</span>
+                </button>
+              </div>
+              <div class="nw-market-body">
+                <div class="nw-mkt-grid">
+                  <div class="nw-mkt-pill" data-copy-rate="usd" title="Tıkla: USD kurunu kopyala">
+                    <div class="mk-top"><span class="mk-tag usd">$</span><span class="mk-sym">USD</span></div>
+                    <strong id="nwRateUsd">-- ₺</strong>
+                  </div>
+                  <div class="nw-mkt-pill" data-copy-rate="eur" title="Tıkla: EUR kurunu kopyala">
+                    <div class="mk-top"><span class="mk-tag eur">€</span><span class="mk-sym">EUR</span></div>
+                    <strong id="nwRateEur">-- ₺</strong>
+                  </div>
+                  <div class="nw-mkt-pill" data-copy-rate="gold" title="Tıkla: Gram Altın fiyatını kopyala">
+                    <div class="mk-top"><span class="mk-tag gold">Au</span><span class="mk-sym">ALTIN</span></div>
+                    <strong id="nwRateGold">-- ₺</strong>
+                  </div>
+                  <div class="nw-mkt-pill" data-copy-rate="btc" title="Tıkla: BTC fiyatını kopyala">
+                    <div class="mk-top"><span class="mk-tag btc">₿</span><em id="nwBtcChg" class="mk-chg">BTC</em></div>
+                    <strong id="nwRateBtc">$--</strong>
+                  </div>
+                </div>
+                <div class="nw-spark-box">
+                  <svg class="nw-mkt-spark" viewBox="0 0 180 24" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="nwMktGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.42" />
+                        <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <path id="nwMktSparkArea" class="nw-spark-area" d="M0,24 L0,15 L36,13 L72,16 L108,9 L144,11 L180,6 L180,24 Z" />
+                    <path id="nwMktSparkPath" class="nw-spark-line" d="M0,15 L36,13 L72,16 L108,9 L144,11 L180,6" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- WIDGET 3: 5-DAY DETAILED WEATHER FORECAST -->
+            <div class="nw-card" id="nwCard-forecast" data-wid="forecast">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                  </span>
+                  <span class="nw-title">5 GÜNLÜK TAHMİN</span>
+                </div>
+                <span id="nwForecastCity" class="nw-badge">İstanbul</span>
+              </div>
+              <div id="nwForecastRow" class="nw-forecast-row">
+                <div class="nw-empty">Tahmin verisi alınıyor...</div>
+              </div>
+            </div>
+
+            <!-- WIDGET 4: INSTANT ONE-LINE TRANSLATE & GEMINI AI -->
+            <div class="nw-card" id="nwCard-quickai" data-wid="quickai">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                  </span>
+                  <span class="nw-title">ÇEVİRİ &amp; ASİSTAN</span>
+                </div>
+                <div class="nw-seg">
+                  <button id="nwModeTr" class="nw-seg-btn active" title="Otomatik Türkçe ↔ İngilizce Çeviri">TR ↔ EN</button>
+                  <button id="nwModeAi" class="nw-seg-btn" title="Gemini Yapay Zekaya Sor">Gemini</button>
+                </div>
+              </div>
+              <div class="nw-qai-row">
+                <input id="nwQuickAiInp" type="text" class="nw-input" placeholder="Metin yazıp Enter'a basın..." />
+                <button id="nwQuickAiBtn" class="nw-send-btn" title="Çalıştır">
+                  <svg class="v-ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+              <div id="nwQuickAiOut" class="nw-qai-out" title="Tıkla: Sonucu kopyala">
+                <span class="nw-muted">Anında TR ↔ EN çeviri veya kısa yapay zeka yanıtı için yazın.</span>
+              </div>
+            </div>
+
+            <!-- WIDGET 5: MINI TO-DO & TODAY'S AGENDA -->
+            <div class="nw-card" id="nwCard-agenda" data-wid="agenda">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </span>
+                  <span class="nw-title">GÜNLÜK AJANDA</span>
+                </div>
+                <span id="nwAgendaCount" class="nw-badge">0 Aktif</span>
+              </div>
+              <div id="nwAgendaList" class="nw-agenda-list"></div>
+              <div class="nw-qai-row">
+                <input id="nwTodoInp" type="text" class="nw-input" placeholder="Yeni görev ekle..." />
+                <button id="nwTodoAddBtn" class="nw-send-btn" title="Görev Ekle">
+                  <svg class="v-ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- WIDGET 6: LIVE NEWS / TECH / GITHUB HEADLINES -->
+            <div class="nw-card" id="nwCard-news" data-wid="news">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>
+                  </span>
+                  <span class="nw-title">CANLI GÜNDEM</span>
+                </div>
+                <div class="nw-seg">
+                  <button class="nw-seg-btn nw-news-cat active" data-cat="tech">Tekno</button>
+                  <button class="nw-seg-btn nw-news-cat" data-cat="general">Haber</button>
+                  <button class="nw-seg-btn nw-news-cat" data-cat="github">Dev</button>
+                </div>
+              </div>
+              <div id="nwNewsList" class="nw-news-list">
+                <div class="nw-empty">Başlıklar yükleniyor...</div>
+              </div>
+            </div>
+
+            <!-- WIDGET 7: LIVE FOOTBALL SCOREBOARD & TEAM TRACKER -->
+            <div class="nw-card" id="nwCard-sports" data-wid="sports">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico">
+                    <svg class="v-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16.5 10.2 14.8 15.5 9.2 15.5 7.5 10.2 12 7"/></svg>
+                  </span>
+                  <span class="nw-title">CANLI SKOR</span>
+                </div>
+                <div class="nw-head-right">
+                  <span id="nwSportsTeamBadge" class="nw-badge">Süper Lig</span>
+                  <button id="nwBtnRefreshSports" class="nw-mini-act ico-btn" title="Skorları Yenile">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="nwSportsList" class="nw-sports-list">
+                <div class="nw-empty">Maç verileri alınıyor...</div>
+              </div>
+            </div>
+
+            <!-- WIDGET 8: WATER TRACKER & 20-20-20 EYE CARE -->
+            <div class="nw-card" id="nwCard-wellness" data-wid="wellness">
+              <div class="nw-head">
+                <div class="nw-title-wrap">
+                  <span class="nw-head-ico cyan">
+                    <svg class="v-ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </span>
+                  <span class="nw-title">SU &amp; GÖZ SAĞLIĞI</span>
+                </div>
+                <button id="nwBtnResetWater" class="nw-mini-act" title="Bugünkü sayacı sıfırla">Sıfırla</button>
+              </div>
+              <div class="nw-well-body">
+                <div class="nw-water-box">
+                  <div class="nw-water-top">
+                    <strong id="nwWaterText">0 / 8 Bardak</strong>
+                    <button id="nwBtnAddWater" class="nw-pill-cta">+1 Bardak</button>
+                  </div>
+                  <div id="nwWaterDrops" class="nw-water-drops"></div>
+                </div>
+                <div class="nw-eye-box" id="nwEyeToggleBox" title="Tıkla: 20 dakikada bir 20 saniye göz dinlendirme sayacını yenile">
+                  <svg class="nw-eye-ring" viewBox="0 0 44 44">
+                    <circle class="er-bg" cx="22" cy="22" r="18" />
+                    <circle id="nwEyeRingBar" class="er-fg" cx="22" cy="22" r="18" />
+                  </svg>
+                  <div class="nw-eye-center">
+                    <strong id="nwEyeTimer">20:00</strong>
+                    <span>GÖZ</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div id="nwFooterBar" class="nw-footer-bar hidden">
+            <button id="btnManageWidgetsInline" class="nw-manage-pill" title="Çentik içindeki widget kartlarını açıp kapatın ve sıralayın">
+              <svg class="v-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+              <span>Widget'ları Özelleştir</span>
+            </button>
           </div>
         </section>
 
